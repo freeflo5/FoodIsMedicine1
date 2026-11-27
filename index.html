@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Groceries</title>
+<style>
+:root{--bg:#fff;--sf:#fff;--tx:#202124;--mu:#5f6368;--ln:#e0e0e0;--ac:#fbbc04;--on:#202124;--tg:#b06000;--ac2:#fef7e0;--wn:#b3261e;--wn2:#fce8e6;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#202124;--sf:#202124;--tx:#e8eaed;--mu:#9aa0a6;--ln:#5f6368;--ac:#fdd663;--on:#202124;--tg:#fdd663;--ac2:#41331c;--wn:#f28b82;--wn2:#5c2b29}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 "Google Sans",Roboto,"Segoe UI",system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:680px;margin:0 auto;padding:12px 14px 90px}
+h1{font:500 22px "Google Sans",Roboto,system-ui,sans-serif;margin:6px 0}
+h2{font:500 16px "Google Sans",Roboto,system-ui,sans-serif;margin:18px 0 6px}
+header{display:flex;justify-content:space-between;align-items:center}
+button,input,select{font:inherit;color:inherit}
+input,select{background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:9px 10px;min-width:0}
+button{background:var(--ac);color:var(--on);border:0;border-radius:18px;font-weight:500;padding:9px 14px;cursor:pointer}
+button.g{background:transparent;color:var(--mu);border:1px solid var(--ln)}
+button.x{background:none;color:var(--mu);padding:4px 8px}
+.row{display:flex;gap:8px;align-items:center;margin:8px 0}.row>input:first-child{flex:1}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--sf);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;color:var(--mu);border-radius:0;padding:13px 4px;font-size:14px}
+nav button.on{color:var(--tg);font-weight:600;box-shadow:inset 0 2px var(--ac)}
+.it{display:flex;align-items:center;gap:12px;padding:7px 0}
+.it input[type=checkbox]{width:20px;height:20px;accent-color:var(--tg);flex:none}
+.it select{border:0;background:none;color:var(--mu);font-size:13px;max-width:96px;padding:4px}
+.note{background:var(--sf);border:1px solid var(--ln);border-radius:10px;box-shadow:0 1px 2px rgba(60,64,67,.3);padding:8px 16px 10px;margin:14px 0}
+.nt{font-weight:500;font-size:15px;margin:4px 0}
+.note.add input#ni{border:0;font-size:17px;padding:8px 0;border-radius:0;background:none;outline:0}
+.it .n{flex:1}.it.done .n{text-decoration:line-through;color:var(--mu)}
+.hint{font-size:13px;color:var(--mu)}
+.tag{font-size:12px;background:var(--ac2);color:var(--tg);border-radius:99px;padding:2px 8px}
+.bad{background:var(--wn2);color:var(--wn)}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;margin:8px 0}
+.bar{height:8px;background:var(--ac);border-radius:4px;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;border-bottom:1px solid var(--ln);text-align:left}
+.best{font-weight:700;color:var(--tg)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mu);display:inline-block;margin-right:5px}.dot.ok{background:var(--ac)}.dot.err{background:var(--wn)}
+dialog{background:var(--sf);color:var(--tx);border:1px solid var(--ln);border-radius:12px;max-width:440px;width:92%}
+dialog input{width:100%;margin:4px 0 10px}
+.sc{overflow-x:auto}
+.sw{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;position:relative}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw span{width:42px;height:24px;border-radius:12px;background:var(--ln);position:relative;transition:.15s;flex:none}
+.sw span::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--sf);transition:.15s}
+.sw input:checked+span{background:var(--ac)}.sw input:checked+span::after{left:21px}
+.sw input:focus-visible+span{outline:2px solid var(--ac)}
+.cat{font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;margin-top:10px;color:var(--mu)}
+#setup{position:fixed;inset:0;background:var(--bg);z-index:20;overflow:auto}#setup .sp{max-width:440px;margin:0 auto;padding:40px 16px}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Groceries</h1><span><span class="hint" id="st"><i class="dot"></i>Connecting…</span> <button class="g" id="cfgBtn">Share</button></span></header>
+<section id="v-list"></section>
+<section id="v-restock" hidden></section>
+<section id="v-prices" hidden></section>
+<section id="v-receipt" hidden></section>
+</main>
+<nav id="nav"></nav>
+
+<dialog id="dlg"><form method="dialog" style="margin:0"><h2 style="margin-top:0">Shared list</h2>
+<p class="hint">Your partner can join with this code, or just open this link on their phone.</p>
+<p id="sc" style="font-size:22px;font-weight:500;margin:6px 0"></p>
+<div class="row"><button type="button" id="copyl">Copy link</button><button type="button" class="g" id="leave">Leave list</button><button class="g" value="cancel">Close</button></div><div class="hint" id="cpd"></div>
+</form></dialog>
+
+<div id="setup" hidden><div class="sp"><h1>Groceries</h1><p class="hint">One live list for the two of you. No accounts needed.</p>
+<div class="note"><div class="nt">Start a new shared list</div><p id="gcode" style="font-size:22px;font-weight:500;margin:6px 0">—</p><div class="row"><button class="g" id="gnew">New code</button><button id="gcreate">Create list</button></div><div class="hint" id="cerr"></div></div>
+<div class="note"><div class="nt">Join your partner’s list</div><div class="row"><input id="jcode" placeholder="e.g. moon-river-1234" autocapitalize="none"><button id="gjoin">Join</button></div><div class="hint" id="jerr"></div></div></div></div>
+
+<dialog id="edlg"><form method="dialog" style="margin:0">
+<h2 style="margin-top:0">Edit item</h2>
+<label>Name<input id="e_n"></label>
+<div class="row"><input id="e_q" type="number" step="any" inputmode="decimal" placeholder="Quantity, e.g. 1" style="flex:1;margin:0"><select id="e_u"></select></div>
+<label>Category<select id="e_c" style="width:100%;margin:4px 0 10px"></select></label>
+<label>Store<select id="e_s" style="width:100%;margin:4px 0 10px"></select></label>
+<div class="row"><label class="sw"><input type="checkbox" id="e_o"><span></span>Organic</label></div>
+<div class="row"><button value="ok" id="e_save">Save</button><button class="g" value="cancel">Cancel</button></div>
+</form></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script type="module">
+window.addEventListener('error',e=>{const el=document.getElementById('st');if(el)el.textContent='Error: '+e.message});
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD6pEwLDpIrPJF7LBiE1Bqe6noHzMaZPb4",
+  authDomain: "foodismedicine-bbc7f.firebaseapp.com",
+  databaseURL: "https://foodismedicine-bbc7f-default-rtdb.firebaseio.com",
+  projectId: "foodismedicine-bbc7f",
+  storageBucket: "foodismedicine-bbc7f.firebasestorage.app",
+  messagingSenderId: "1089952684762",
+  appId: "1:1089952684762:web:178c88375bf652c20c63e3"
+};
+const BASE=firebaseConfig.databaseURL;
+const $=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,9),now=()=>Date.now();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const key=n=>n.toLowerCase().trim();
+const money=n=>'$'+Number(n).toFixed(2);
+const DAY=864e5;
+const UN={ct:[1,'c'],oz:[1,'w'],lb:[16,'w'],g:[.035274,'w'],kg:[35.274,'w'],floz:[1,'v'],ml:[.033814,'v'],l:[33.814,'v']};
+const UL={ct:'ct',oz:'oz',lb:'lb',g:'g',kg:'kg',floz:'fl oz',ml:'ml',l:'L'},FB={w:'oz',v:'fl oz',c:'each'};
+const unitOpts=(sel,blank)=>(blank?'<option value="">Unit</option>':'')+Object.keys(UL).map(k=>`<option value="${k}" ${k===sel?'selected':''}>${UL[k]}</option>`).join('');
+const upr=p=>p.q>0&&UN[p.un]?p.p/(p.q*UN[p.un][0]):null;
+function cmpVals(m){const ks=Object.keys(m),f=new Set(ks.map(k=>upr(m[k])!==null?UN[m[k].un][1]:'x'));
+  if(f.size===1&&!f.has('x')){const g=[...f][0];return{v:Object.fromEntries(ks.map(k=>[k,upr(m[k])])),lab:'/'+FB[g]}}
+  return{v:Object.fromEntries(ks.map(k=>[k,m[k].p])),lab:''}}
+const fmtP=(v,lab)=>'$'+v.toFixed(lab&&v<1?3:2)+lab;
+let S={items:[],prices:[],hist:[],stores:['Costco','Trader Joe’s','Safeway']};
+let tab='list',rows=[],code=null,unsub=null,R={items:{},prices:{},hist:{},stores:{}};
+const DEF=[...S.stores];
+
+/* ---------- live sync (Firebase Realtime Database, shared by couple code) ---------- */
+function status(t,c){$('#st').innerHTML=`<i class="dot ${c||''}"></i>${t}`}
+const sk=n=>n.replace(/[.$#\[\]\/]/g,'_');
+const api=(p,m,b)=>fetch(`${BASE}/${p}.json`,{method:m||'GET',body:b===undefined?undefined:JSON.stringify(b)}).then(r=>{if(!r.ok){const e=new Error('HTTP '+r.status);e.code=r.status===401?'PERMISSION_DENIED':'HTTP '+r.status;throw e}return r.json()});
+const get=p=>api(p),set=(p,v)=>api(p,'PUT',v);
+let pending=0,es=null,tt=null;
+function flush(){
+  if(!code)return;const jobs=[];
+  for(const c of['items','prices','hist'])for(const r of S[c]){const j=JSON.stringify(r);if(j!==R[c][r.id]){R[c][r.id]=j;jobs.push([c,r.id,r])}}
+  for(const n of S.stores){const k=sk(n);if(!R.stores[k]){R.stores[k]=1;jobs.push(['stores',k,n])}}
+  jobs.forEach(([c,id,v])=>{pending++;api(`groceries/${code}/${c}/${encodeURIComponent(id)}`,'PUT',v).catch(()=>{R[c][id]=undefined;status('Sync error','err')}).finally(()=>{if(--pending===0)refresh()})});
+}
+function save(){render();flush()}
+async function refresh(){
+  if(!code||pending)return;
+  try{
+    const d=await api('groceries/'+code)||{};if(pending)return;
+    R={items:{},prices:{},hist:{},stores:{}};
+    for(const k of['items','prices','hist']){S[k]=Object.values(d[k]||{});S[k].forEach(r=>R[k][r.id]=JSON.stringify(r))}
+    const st=Object.entries(d.stores||{});st.forEach(([k])=>R.stores[k]=1);
+    S.stores=st.length?st.map(x=>x[1]):[...DEF];
+    render();flush();
+  }catch(e){status(e.code==='PERMISSION_DENIED'?'No access':'Sync error','err')}
+}
+function listen(c){
+  if(es)es.close();
+  refresh();
+  es=new EventSource(`${BASE}/groceries/${c}.json`);
+  const trig=()=>{clearTimeout(tt);tt=setTimeout(refresh,150)};
+  es.addEventListener('put',trig);es.addEventListener('patch',trig);
+  es.onopen=()=>{status('Live','ok');flush()};
+  es.onerror=()=>status('Offline','err');
+}
+setInterval(refresh,20000);
+function enter(c){
+  code=c;localStorage.setItem('gcode',c);history.replaceState(null,'','#'+encodeURIComponent(c));
+  S={items:[],prices:[],hist:[],stores:[...DEF]};$('#setup').hidden=true;render();listen(c);
+}
+const ADJ=['moon','rose','star','dawn','mist','silk','jade','sage','fern','gold','iris','opal','reef','snow','dusk','tide','glow','ember','coral','frost'],
+NOUN=['river','bloom','light','dream','petal','grace','haven','spark','cloud','stone','flame','cedar','grove','field','shore','pearl','amber','drift','crest','echo'];
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const gen=()=>{$('#gcode').textContent=`${rnd(ADJ)}-${rnd(NOUN)}-${Math.floor(1000+Math.random()*9000)}`};
+
+/* ---------- data helpers ---------- */
+const live=a=>a.filter(x=>!x.d);
+function storePrices(name,o){ // latest price per store
+  const m={};live(S.prices).filter(p=>key(p.n)===key(name)&&!!p.o===!!o).sort((a,b)=>a.t-b.t).forEach(p=>m[p.s]=p);return m}
+function cheapest(name,o){const m=storePrices(name,o),k=Object.keys(m);if(!k.length)return null;const c=cmpVals(m);k.sort((a,b)=>c.v[a]-c.v[b]);return{s:k[0],t:fmtP(c.v[k[0]],c.lab)}}
+const CATS=['Produce','Meat & seafood','Dairy & eggs','Bakery','Pantry','Frozen','Snacks','Beverages','Household','Personal care','Other'];
+const KW=[['Household','foil|paper towel|toilet|trash|garbage|detergent|soap|sponge|dish|laundry|clean|wipes|bleach|napkin|plastic wrap|zip'],
+['Personal care','shampoo|conditioner|toothpaste|toothbrush|deodorant|lotion|razor|floss|sunscreen|tissue|vitamin'],
+['Frozen','frozen|ice cream|popsicle|waffle'],
+['Bakery','bread|bagel|tortilla|bun|roll|croissant|muffin|pita|baguette|naan'],
+['Meat & seafood','chicken|beef|pork|steak|bacon|sausage|turkey|ham|salmon|shrimp|fish|lamb|ground|meat|cod|tilapia|hot dog'],
+['Pantry','oil|vinegar|rice|pasta|flour|sugar|salt|spice|sauce|bean|canned|cereal|oat|honey|syrup|peanut butter|almond butter|jam|jelly|broth|stock|noodle|nut|seed|lentil|tuna|soup|mustard|ketchup|mayo|dressing|baking|vanilla|cinnamon|pepper flakes|tomato paste|coconut milk'],
+['Beverages','water|juice|soda|coffee|tea|beer|wine|kombucha|sparkling|cola|lemonade'],
+['Snacks','chip|cracker|cookie|candy|chocolate|popcorn|granola|pretzel|bar'],
+['Dairy & eggs','milk|cheese|butter|yogurt|yoghurt|egg|cream|kefir|cottage'],
+['Produce','apple|banana|berry|berries|blueberr|strawberr|raspberr|grape|lemon|lime|orange|avocado|tomato|potato|onion|garlic|lettuce|spinach|kale|carrot|celery|cucumber|pepper|broccoli|cauliflower|mushroom|zucchini|squash|cilantro|parsley|basil|herb|melon|mango|pear|peach|cherr|ginger|salad|cabbage|corn|asparagus|pineapple|fruit|veg|scallion|arugula|beet|plum|kiwi|pumpkin']
+].map(([c,k])=>[c,new RegExp('\\b('+k+')','i')]);
+const COMMON='Olive oil,Avocado oil,Butter,Milk,Almond milk,Oat milk,Eggs,Cheddar cheese,Mozzarella,Parmesan,Greek yogurt,Heavy cream,Sour cream,Bananas,Apples,Blueberries,Strawberries,Raspberries,Grapes,Lemons,Limes,Oranges,Avocados,Tomatoes,Cherry tomatoes,Potatoes,Sweet potatoes,Onions,Garlic,Ginger,Spinach,Kale,Lettuce,Arugula,Carrots,Celery,Cucumbers,Bell peppers,Broccoli,Cauliflower,Mushrooms,Zucchini,Cilantro,Parsley,Basil,Chicken breast,Chicken thighs,Ground beef,Steak,Bacon,Sausage,Salmon,Shrimp,Ground turkey,Bread,Bagels,Tortillas,Rice,Pasta,Flour,Sugar,Salt,Black pepper,Soy sauce,Vinegar,Honey,Maple syrup,Peanut butter,Jam,Oats,Cereal,Canned tomatoes,Black beans,Chickpeas,Chicken broth,Tomato sauce,Coffee,Tea,Sparkling water,Orange juice,Frozen vegetables,Frozen berries,Ice cream,Chips,Crackers,Cookies,Chocolate,Nuts,Paper towels,Toilet paper,Dish soap,Laundry detergent,Trash bags,Aluminum foil,Sponges,Toothpaste,Shampoo,Deodorant'.split(',');
+function pool(){const seen=new Map();[...S.items.map(i=>i.n),...S.hist.map(h=>h.n),...S.prices.map(p=>p.n),...COMMON].forEach(n=>{if(n&&!seen.has(key(n)))seen.set(key(n),n)});return[...seen.values()]}
+function showSug(){const el=$('#sug'),ni=$('#ni');if(!el||!ni)return;const q=key(ni.value);
+  if(!q){el.innerHTML='';return}
+  const m=pool().filter(n=>key(n)!==q&&key(n).split(' ').some(w=>w.startsWith(q))||key(n).startsWith(q));
+  m.sort((a,b)=>(key(b).startsWith(q)-key(a).startsWith(q))||a.length-b.length);
+  el.innerHTML=m.slice(0,5).map(n=>`<button class="g" data-sg="${esc(n)}" style="padding:5px 10px">${esc(n)}</button>`).join('')}
+const guess=n=>{for(const[c,r]of KW)if(r.test(n))return c;return'Other'};
+const catOf=i=>i.c||guess(i.n);
+function addItem(n,s,q,un,o){n=n.trim();if(!n)return;
+  const ni=$('#ni'),no=$('#no');if(ni&&tab==='list'){ni.value='';showSug();if(no)no.checked=false;setTimeout(()=>ni.focus(),0)}S.items.push({id:uid(),n,s:s||'',q:parseFloat(q)||0,un:un||'',o:!!o,done:false,u:now()});save()}
+function toggle(id){
+  const it=S.items.find(x=>x.id===id);it.done=!it.done;it.u=now();
+  if(it.done){const h={id:uid(),n:it.n,t:now(),s:it.s,u:now()};it.h=h.id;S.hist.push(h)}
+  else if(it.h){const h=S.hist.find(x=>x.id===it.h);if(h){h.d=true;h.u=now()}}
+  save();
+}
+function restock(){
+  const g={};live(S.hist).forEach(h=>(g[key(h.n)]=g[key(h.n)]||{n:h.n,t:[]}).t.push(h.t));
+  const onList=new Set(live(S.items).filter(i=>!i.done).map(i=>key(i.n)));
+  const out=[];
+  Object.entries(g).forEach(([k,v])=>{
+    const t=v.t.sort((a,b)=>a-b);if(t.length<2||onList.has(k))return;
+    const gaps=t.slice(1).map((x,i)=>x-t[i]).filter(x=>x>6*36e5);if(!gaps.length)return;
+    const avg=gaps.reduce((a,b)=>a+b,0)/gaps.length,since=now()-t[t.length-1];
+    if(since>=avg*0.8)out.push({n:v.n,avg:Math.round(avg/DAY),since:Math.round(since/DAY),over:since/avg});
+  });
+  return out.sort((a,b)=>b.over-a.over);
+}
+
+/* ---------- views ---------- */
+function opts(sel){return`<option value="">Any store</option>`+S.stores.map(s=>`<option ${s===sel?'selected':''}>${esc(s)}</option>`).join('')}
+function vList(){
+  const items=live(S.items),open=items.filter(i=>!i.done),done=items.filter(i=>i.done);
+    const groups={};open.forEach(i=>(groups[i.s||'Any store']=groups[i.s||'Any store']||[]).push(i));
+  const row=i=>{const c=cheapest(i.n,i.o);return`<div class="it ${i.done?'done':''}"><input type="checkbox" ${i.done?'checked':''} data-t="${i.id}"><div class="n" data-e="${i.id}" style="cursor:pointer">${esc(i.n)}${i.o?' <span class="tag">Organic</span>':''}${i.q?` <span class="tag">${i.q}${i.un?' '+UL[i.un]:''}</span>`:''}${c&&!i.done?`<div class="hint">Best: ${c.t} at ${esc(c.s)}</div>`:''}</div>
+  <select data-s="${i.id}" style="max-width:120px">${opts(i.s)}</select><button class="x" data-r="${i.id}" aria-label="Remove">✕</button></div>`};
+  $('#v-list').innerHTML=`<div class="note add"><div class="row" style="margin:0"><span style="font-size:22px;color:var(--mu)">+</span><input id="ni" placeholder="List item" autocomplete="off"><button id="add">Add</button></div>
+  <div class="row" id="sug" style="flex-wrap:wrap;margin:0 0 4px"></div>
+  <div class="row" style="margin:4px 0 0"><select id="ns" style="flex:1">${opts('')}</select><label class="sw"><input type="checkbox" id="no"><span></span>Organic</label></div></div>
+  ${Object.keys(groups).sort().map(k=>{let last='';return`<div class="note"><div class="nt">${esc(k)}</div>`+groups[k].sort((a,b)=>CATS.indexOf(catOf(a))-CATS.indexOf(catOf(b))||a.n.localeCompare(b.n)).map(i=>{const c=catOf(i),h=c!==last?`<div class="cat">${c}</div>`:'';last=c;return h+row(i)}).join('')+'</div>'}).join('')||'<p class="hint" style="text-align:center;margin:40px 0">Items you add appear here</p>'}
+  ${done.length?`<div class="note"><div class="nt" data-td="1" style="cursor:pointer">${showDone?'▾':'▸'} Checked items (${done.length})</div>${showDone?done.map(row).join('')+'<div class="row"><button class="g" id="clr">Delete checked items</button></div>':''}</div>`:''}
+  <p class="hint">Tap an item’s name to edit its quantity, category or store.</p>
+  <div class="row"><input id="nst" placeholder="New store name"><button class="g" id="addst">Add store</button></div>`;
+}
+function vRestock(){
+  const r=restock(),cnt={};live(S.hist).forEach(h=>{const k=key(h.n);(cnt[k]=cnt[k]||{n:h.n,c:0}).c++});
+  const top=Object.values(cnt).sort((a,b)=>b.c-a.c).slice(0,12),mx=top[0]?top[0].c:1;
+  $('#v-restock').innerHTML=`<h2>Time to buy again</h2>${r.map(x=>`<div class="card it" style="border-bottom:0"><div class="n">${esc(x.n)}<div class="hint">Usually every ${x.avg} days · last bought ${x.since} days ago</div></div><button data-a="${esc(x.n)}">Add</button></div>`).join('')||'<p class="hint">Nothing due. Suggestions appear after you’ve bought an item twice.</p>'}
+  <h2>Most bought</h2>${top.map(t=>`<div style="margin:8px 0"><div style="display:flex;justify-content:space-between"><span>${esc(t.n)}</span><span class="hint">${t.c}×</span></div><div class="bar" style="width:${t.c/mx*100}%"></div></div>`).join('')||'<p class="hint">Check off items on your list to build the log.</p>'}`;
+}
+function vPrices(){
+  const by={};live(S.prices).forEach(p=>(by[key(p.n)+(p.o?'|o':'')]=by[key(p.n)+(p.o?'|o':'')]||{n:p.n,o:!!p.o}));
+  const cmp=Object.values(by).map(b=>{const m=storePrices(b.n,b.o);return{n:b.n,o:b.o,m,c:cmpVals(m)}}).filter(x=>Object.keys(x.m).length>1);
+  $('#v-prices').innerHTML=`<h2>Log a price</h2><div class="row"><input id="pn" list="nm2" placeholder="Item"><datalist id="nm2">${[...new Set(Object.values(by).map(b=>b.n))].map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div>
+  <div class="row"><select id="ps">${S.stores.map(s=>`<option>${esc(s)}</option>`).join('')}</select><input id="pp" type="number" step="0.01" inputmode="decimal" placeholder="Price" style="flex:1"></div>
+  <div class="row"><label class="sw"><input type="checkbox" id="po"><span></span>Organic</label></div>
+  <div class="row"><input id="pq" type="number" step="any" inputmode="decimal" placeholder="Package size (optional)" style="flex:1"><select id="pu">${unitOpts('oz')}</select><button id="padd">Save</button></div>
+  <p class="hint">Add the package size to compare by price per ounce, fluid ounce or each.</p>
+  <h2>Store comparison</h2><div class="sc">${cmp.map(x=>{const k=Object.keys(x.m).sort((a,b)=>x.c.v[a]-x.c.v[b]),lo=x.c.v[k[0]];
+    return`<div class="card"><b>${esc(x.n)}</b>${x.o?' <span class="tag">Organic</span>':''}<table>${k.map((s,i)=>{const pc=(x.c.v[s]/lo-1)*100,r=x.m[s];return`<tr><td class="${i?'':'best'}">${esc(s)}</td><td class="${i?'':'best'}">${fmtP(x.c.v[s],x.c.lab)}<div class="hint">${r.q?r.q+' '+UL[r.un]+' · ':''}${money(r.p)}</div></td><td>${i?`<span class="tag ${pc>=15?'bad':''}">+${pc.toFixed(0)}%</span>`:'<span class="tag">Cheapest</span>'}</td></tr>`}).join('')}</table></div>`}).join('')||'<p class="hint">Log the same item at two or more stores to compare.</p>'}</div>`;
+}
+function vReceipt(){
+  $('#v-receipt').innerHTML=`<h2>Scan a receipt</h2><div class="row"><select id="rs">${S.stores.map(s=>`<option>${esc(s)}</option>`).join('')}</select><input id="rf" type="file" accept="image/*" style="flex:1"></div>
+  <p class="hint" id="rst">Pick the store, then choose a photo. Text is read on your device.</p>
+  <div id="rrows">${rows.length?rrows():''}</div>`;
+}
+function rrows(){return`${rows.map((r,i)=>`<div class="row"><input type="checkbox" data-k="${i}" ${r.on?'checked':''}><input data-n="${i}" value="${esc(r.n)}"><input data-p="${i}" value="${r.p}" type="number" step="0.01" style="width:80px"></div>`).join('')}
+<label class="hint"><input type="checkbox" id="rlog"> Also log these as purchased today</label><div class="row"><button id="rsave">Save prices</button></div>`}
+
+function parseReceipt(txt){
+  const skip=/total|subtotal|tax|balance|change|cash|visa|master|debit|credit|saving|saved|tender|points|member/i,out=[];
+  txt.split('\n').forEach(l=>{
+    const m=l.trim().match(/^(.*?[A-Za-z].*?)\s+\$?(\d{1,4}[.,]\d{2})\s*[A-Za-z-]?$/);
+    if(!m||skip.test(m[1]))return;
+    let n=m[1].replace(/^[\d\s#*.-]+/,'').replace(/\s+/g,' ').trim();if(n.length<2)return;
+    n=n.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+    out.push({n,p:m[2].replace(',','.'),on:true});
+  });return out;
+}
+
+function render(){
+  $('#nav').innerHTML=[['list','List'],['restock','Insights'],['prices','Prices'],['receipt','Receipt']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-tab="${k}">${l}${k==='restock'&&restock().length?` (${restock().length})`:''}</button>`).join('');
+  ['list','restock','prices','receipt'].forEach(k=>$('#v-'+k).hidden=tab!==k);
+  const a=document.activeElement,id=a&&a.id,v=a&&a.value;
+  ({list:vList,restock:vRestock,prices:vPrices,receipt:vReceipt})[tab]();
+  if(id&&$('#'+id)&&['ni','pn','pp','pq','nst'].includes(id)){const e=$('#'+id);e.value=v;e.focus()}
+}
+
+let editId=null,showDone=false;
+function openEdit(id){const it=S.items.find(x=>x.id===id);if(!it)return;editId=id;
+  $('#e_n').value=it.n;$('#e_q').value=it.q||'';$('#e_u').innerHTML=unitOpts(it.un,true);$('#e_s').innerHTML=opts(it.s);$('#e_c').innerHTML='<option value="">Auto ('+guess(it.n)+')</option>'+CATS.map(c=>`<option ${c===it.c?'selected':''}>${c}</option>`).join('');$('#e_o').checked=!!it.o;$('#edlg').showModal()}
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{
+  const t=e.target,d=t.dataset||{};
+  if(d.tab){tab=d.tab;render()}
+  else if(t.id==='add'){addItem($('#ni').value,$('#ns').value,0,'',$('#no').checked)}
+  else if(d.r){const it=S.items.find(x=>x.id===d.r);it.d=true;it.u=now();save()}
+  else if(t.id==='clr'){S.items.forEach(i=>{if(i.done&&!i.d){i.d=true;i.u=now()}});save()}
+  else if(t.id==='addst'){const v=$('#nst').value.trim();if(v&&!S.stores.includes(v)){S.stores.push(v);save()}}
+  else if(d.a){addItem(d.a,'');}
+  else if(d.td){showDone=!showDone;render()}
+  else if(d.sg!==undefined){const ni=$('#ni');ni.value=d.sg;showSug();ni.focus()}
+  else if(t.id==='e_save'){const it=S.items.find(x=>x.id===editId);if(it){const n=$('#e_n').value.trim();if(n)it.n=n;it.q=parseFloat($('#e_q').value)||0;it.un=$('#e_u').value;it.s=$('#e_s').value;it.c=$('#e_c').value;it.o=$('#e_o').checked;it.u=now();save()}}
+  else if(t.closest&&t.closest('[data-e]')){openEdit(t.closest('[data-e]').dataset.e)}
+  else if(t.id==='padd'){const n=$('#pn').value.trim(),p=parseFloat($('#pp').value);if(n&&p>0){const q=parseFloat($('#pq').value)||0;S.prices.push({id:uid(),n,s:$('#ps').value,p,q,un:$('#pu').value,o:$('#po').checked,u:now(),t:now()});save()}}
+  else if(t.id==='rsave'){
+    const s=$('#rs').value,log=$('#rlog').checked;
+    rows.filter(r=>r.on&&r.n&&parseFloat(r.p)>0).forEach(r=>{
+      S.prices.push({id:uid(),n:r.n,s,p:parseFloat(r.p),t:now(),u:now()});
+      if(log)S.hist.push({id:uid(),n:r.n,t:now(),s,u:now()});
+    });rows=[];save();tab='prices';render();
+  }
+  else if(t.id==='cfgBtn'){$('#sc').textContent=code||'';$('#cpd').textContent='';$('#dlg').showModal()}
+  else if(t.id==='copyl'){try{await navigator.clipboard.writeText(location.origin+location.pathname+'#'+encodeURIComponent(code));$('#cpd').textContent='Link copied'}catch(e){$('#cpd').textContent='Copy failed. Share the code instead.'}}
+  else if(t.id==='leave'){if(confirm('Leave this list? You can rejoin with the same code.')){if(es)es.close();es=null;code=null;localStorage.removeItem('gcode');history.replaceState(null,'',location.pathname);S={items:[],prices:[],hist:[],stores:[...DEF]};$('#dlg').close();$('#setup').hidden=false;gen()}}
+  else if(t.id==='gnew')gen();
+  else if(t.id==='gcreate'){const c=$('#gcode').textContent;$('#cerr').textContent='';
+    try{if(await get('groceries/'+c+'/created')!==null){gen();$('#cerr').textContent='Code taken. Try the new one.';return}
+      await set('groceries/'+c+'/created',now());enter(c)}catch(e){$('#cerr').textContent='Connection error: '+(e.code||e.message)}}
+  else if(t.id==='gjoin'){const c=$('#jcode').value.trim().toLowerCase();$('#jerr').textContent='';if(!c){$('#jerr').textContent='Enter a code';return}
+    try{if(await get('groceries/'+c+'/created')===null){$('#jerr').textContent='Code not found';return}enter(c)}catch(e){$('#jerr').textContent='Connection error: '+(e.code||e.message)}}
+});
+document.addEventListener('change',async e=>{
+  const t=e.target,d=t.dataset||{};
+  if(d.t)toggle(d.t);
+  else if(d.s){const it=S.items.find(x=>x.id===d.s);it.s=t.value;it.u=now();save()}
+  else if(d.k!==undefined)rows[d.k].on=t.checked;
+  else if(d.n!==undefined)rows[d.n].n=t.value;
+  else if(d.p!==undefined)rows[d.p].p=t.value;
+  else if(t.id==='rf'&&t.files[0]){
+    const st=$('#rst');st.textContent='Reading receipt…';
+    try{
+      const r=await Tesseract.recognize(t.files[0],'eng',{logger:m=>{if(m.status==='recognizing text')st.textContent='Reading receipt… '+Math.round(m.progress*100)+'%'}});
+      rows=parseReceipt(r.data.text);
+      st.textContent=rows.length?`Found ${rows.length} items. Fix any mistakes, then save.`:'No item lines found. Try a flatter, brighter photo.';
+      $('#rrows').innerHTML=rows.length?rrows():'';
+    }catch(err){st.textContent='Could not read the image. Check your connection and try again.'}
+  }
+});
+document.addEventListener('input',e=>{if(e.target.id==='ni')showSug()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ni')addItem(e.target.value,$('#ns').value,0,'',$('#no').checked)});
+
+const hc=location.hash?decodeURIComponent(location.hash.slice(1)):null,sc=hc||localStorage.getItem('gcode');
+gen();render();
+if(sc)enter(sc);else $('#setup').hidden=false;
+</script>
+</body>
+</html>
