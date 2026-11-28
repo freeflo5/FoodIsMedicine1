@@ -67,6 +67,7 @@ dialog{border-radius:20px}dialog::backdrop{background:rgba(0,0,0,.6)}
 .cat{color:rgba(184,160,216,.85)}
 .sub button.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
 .hrow{display:flex;gap:8px;align-items:center;font-size:14px;padding:4px 0}
+.em{font-size:18px}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
 </head>
@@ -86,6 +87,8 @@ dialog{border-radius:20px}dialog::backdrop{background:rgba(0,0,0,.6)}
 <p id="sc" style="font-size:22px;font-weight:500;margin:6px 0"></p>
 <div class="row"><button type="button" id="copyl">Copy link</button><button type="button" class="g" id="leave">Leave list</button><button class="g" value="cancel">Close</button></div><div class="hint" id="cpd"></div>
 </form></dialog>
+
+<dialog id="sdlg"><h2 style="margin-top:0">Stores</h2><p class="hint">Edit a name to fix a typo. Changes apply to your items and prices.</p><div id="sbody"></div><div class="row"><button id="sclose">Done</button></div></dialog>
 
 <dialog id="ldlg"><form method="dialog" style="margin:0"><h2 style="margin-top:0" id="l_t">Log</h2>
 <label>Date done<input id="l_d" type="date"></label>
@@ -150,7 +153,9 @@ function flush(){
   if(!code)return;const jobs=[];
   for(const c of COLL)for(const r of S[c]){const j=JSON.stringify(r);if(j!==R[c][r.id]){R[c][r.id]=j;jobs.push([c,r.id,r])}}
   for(const n of S.stores){const k=sk(n);if(!R.stores[k]){R.stores[k]=1;jobs.push(['stores',k,n])}}
-  jobs.forEach(([c,id,v])=>{pending++;api(`groceries/${code}/${c}/${encodeURIComponent(id)}`,'PUT',v).catch(()=>{R[c][id]=undefined;status('Sync error','err')}).finally(()=>{if(--pending===0)refresh()})});
+  const cur=new Set(S.stores.map(sk));
+  for(const k in R.stores)if(R.stores[k]&&!cur.has(k)){R.stores[k]=undefined;jobs.push(['stores',k,null,true])}
+  jobs.forEach(([c,id,v,del])=>{pending++;api(`groceries/${code}/${c}/${encodeURIComponent(id)}`,del?'DELETE':'PUT',del?undefined:v).catch(()=>{R[c][id]=del?1:undefined;status('Sync error','err')}).finally(()=>{if(--pending===0)refresh()})});
 }
 function save(){render();flush()}
 async function refresh(){
@@ -206,7 +211,18 @@ function showSug(){const el=$('#sug'),ni=$('#ni');if(!el||!ni)return;const q=key
   if(!q){el.innerHTML='';return}
   const m=pool().filter(n=>key(n)!==q&&key(n).split(' ').some(w=>w.startsWith(q))||key(n).startsWith(q));
   m.sort((a,b)=>(key(b).startsWith(q)-key(a).startsWith(q))||a.length-b.length);
-  el.innerHTML=m.slice(0,5).map(n=>`<button class="g" data-sg="${esc(n)}" style="padding:5px 10px">${esc(n)}</button>`).join('')}
+  el.innerHTML=m.slice(0,5).map(n=>`<button class="g" data-sg="${esc(n)}" style="padding:5px 10px">${emo(n)?emo(n)+' ':''}${esc(n)}</button>`).join('')}
+const EM=[['orange juice|juice','🧃'],['peanut butter|almond butter|nutella','🥜'],['ice cream|gelato|popsicle','🍨'],['sweet potato|yam','🍠'],['bell pepper|capsicum','🫑'],['jalapeno|chili|hot pepper','🌶️'],['olive','🫒'],['coconut','🥥'],
+['apple','🍎'],['banana','🍌'],['blueberr|berry|berries','🫐'],['strawberr|raspberr','🍓'],['grape','🍇'],['lemon|lime','🍋'],['orange|tangerine|clementine|mandarin','🍊'],['avocado|guac','🥑'],['tomato','🍅'],['potato','🥔'],['onion|shallot|scallion','🧅'],['garlic','🧄'],
+['lettuce|salad|arugula|kale|spinach|cabbage|greens|bok','🥬'],['carrot','🥕'],['cucumber|pickle|zucchini','🥒'],['broccoli|cauliflower','🥦'],['mushroom','🍄'],['corn','🌽'],['eggplant','🍆'],['pumpkin|squash','🎃'],['pear','🍐'],['peach|nectarine|apricot','🍑'],['cherr','🍒'],['mango','🥭'],['pineapple','🍍'],['watermelon|melon','🍉'],['kiwi','🥝'],['cilantro|parsley|basil|herb|mint|thyme|rosemary','🌿'],['pepper','🫑'],
+['chicken|turkey','🍗'],['bacon','🥓'],['beef|steak|ground|roast|ribs','🥩'],['pork|ham','🥩'],['sausage|hot dog','🌭'],['shrimp|prawn','🦐'],['salmon|fish|cod|tilapia|tuna','🐟'],
+['oat milk|almond milk|soy milk|milk|cream','🥛'],['yogurt|yoghurt|kefir','🥣'],['cheese','🧀'],['butter','🧈'],['eggplant','🍆'],['egg','🥚'],
+['bagel','🥯'],['croissant','🥐'],['bread|baguette|loaf|bun','🍞'],['tortilla|taco|wrap|pita|naan','🌮'],['rice','🍚'],['pasta|noodle|spaghetti|ramen','🍝'],['pizza','🍕'],['salt','🧂'],['honey|jam|jelly|syrup','🍯'],['cereal|oat|granola','🥣'],['nut|almond|walnut|cashew|pecan|pistachio','🥜'],['soup|broth|stock|canned|beans|chickpea|lentil','🥫'],['ketchup|salsa|sauce','🍅'],['oil|vinegar','🌿'],
+['coffee','☕'],['tea|kombucha','🍵'],['soda|cola','🥤'],['beer','🍺'],['wine','🍷'],['water|sparkling','💧'],['ice','🧊'],
+['chip|fries','🍟'],['cookie','🍪'],['chocolate|candy','🍫'],['popcorn','🍿'],['pretzel|cracker','🥨'],['cake|brownie','🍰'],['donut|doughnut','🍩'],
+['paper towel|toilet paper|tissue','🧻'],['sponge','🧽'],['soap|detergent|laundry|cleaner|bleach|wipes','🧼'],['trash|garbage','🗑️'],['toothpaste|toothbrush|floss','🦷'],['shampoo|conditioner|lotion|deodorant|sunscreen','🧴'],['vitamin|ibuprofen|medicine','💊'],['candle','🕯️'],['batter','🔋'],['bulb','💡'],['dog','🐶'],['cat','🐱'],['flower','💐']
+].map(([k,e])=>[new RegExp('\\b('+k+')','i'),e]);
+const emo=n=>{for(const[r,e]of EM)if(r.test(n))return e;return''};
 const guess=n=>{for(const[c,r]of KW)if(r.test(n))return c;return'Other'};
 const catOf=i=>i.c||guess(i.n);
 function addItem(n,s,q,un,o){n=n.trim();if(!n)return;
@@ -235,7 +251,7 @@ function opts(sel){return`<option value="">Any store</option>`+S.stores.map(s=>`
 function vList(){
   const items=live(S.items),open=items.filter(i=>!i.done),done=items.filter(i=>i.done);
     const groups={};open.forEach(i=>(groups[i.s||'Any store']=groups[i.s||'Any store']||[]).push(i));
-  const row=i=>{const c=cheapest(i.n,i.o);return`<div class="it ${i.done?'done':''}"><input type="checkbox" ${i.done?'checked':''} data-t="${i.id}"><div class="n" data-e="${i.id}" style="cursor:pointer">${esc(i.n)}${i.o?' <span class="tag">Organic</span>':''}${i.q?` <span class="tag">${i.q}${i.un?' '+UL[i.un]:''}</span>`:''}${c&&!i.done?`<div class="hint">Best: ${c.t} at ${esc(c.s)}</div>`:''}</div>
+  const row=i=>{const c=cheapest(i.n,i.o);return`<div class="it ${i.done?'done':''}"><input type="checkbox" ${i.done?'checked':''} data-t="${i.id}"><div class="n" data-e="${i.id}" style="cursor:pointer">${emo(i.n)?`<span class="em">${emo(i.n)}</span> `:''}${esc(i.n)}${i.o?' <span class="tag">Organic</span>':''}${i.q?` <span class="tag">${i.q}${i.un?' '+UL[i.un]:''}</span>`:''}${c&&!i.done?`<div class="hint">Best: ${c.t} at ${esc(c.s)}</div>`:''}</div>
   <select data-s="${i.id}" style="max-width:120px">${opts(i.s)}</select><button class="x" data-r="${i.id}" aria-label="Remove">✕</button></div>`};
   $('#v-list').innerHTML=`<div class="note add"><div class="row" style="margin:0"><span style="font-size:22px;color:var(--mu)">+</span><input id="ni" placeholder="List item" autocomplete="off"><button id="add">Add</button></div>
   <div class="row" id="sug" style="flex-wrap:wrap;margin:0 0 4px"></div>
@@ -243,12 +259,12 @@ function vList(){
   ${Object.keys(groups).sort().map(k=>{let last='';return`<div class="note"><div class="nt">${esc(k)}</div>`+groups[k].sort((a,b)=>CATS.indexOf(catOf(a))-CATS.indexOf(catOf(b))||a.n.localeCompare(b.n)).map(i=>{const c=catOf(i),h=c!==last?`<div class="cat">${c}</div>`:'';last=c;return h+row(i)}).join('')+'</div>'}).join('')||'<p class="hint" style="text-align:center;margin:40px 0">Items you add appear here</p>'}
   ${done.length?`<div class="note"><div class="nt" data-td="1" style="cursor:pointer">${showDone?'▾':'▸'} Checked items (${done.length})</div>${showDone?done.map(row).join('')+'<div class="row"><button class="g" id="clr">Delete checked items</button></div>':''}</div>`:''}
   <p class="hint">Tap an item’s name to edit its quantity, category or store.</p>
-  <div class="row"><input id="nst" placeholder="New store name"><button class="g" id="addst">Add store</button></div>`;
+  <div class="row"><button class="g" id="mstores">Manage stores</button></div>`;
 }
 function vRestock(){
   const r=restock(),cnt={};live(S.hist).forEach(h=>{const k=key(h.n);(cnt[k]=cnt[k]||{n:h.n,c:0}).c++});
   const top=Object.values(cnt).sort((a,b)=>b.c-a.c).slice(0,12),mx=top[0]?top[0].c:1;
-  $('#v-restock').innerHTML=`<h2>Time to buy again</h2>${r.map(x=>`<div class="card it" style="border-bottom:0"><div class="n">${esc(x.n)}<div class="hint">Usually every ${x.avg} days · last bought ${x.since} days ago</div></div><button data-a="${esc(x.n)}">Add</button></div>`).join('')||'<p class="hint">Nothing due. Suggestions appear after you’ve bought an item twice.</p>'}
+  $('#v-restock').innerHTML=`<h2>Time to buy again</h2>${r.map(x=>`<div class="card it" style="border-bottom:0"><div class="n">${emo(x.n)?`<span class="em">${emo(x.n)}</span> `:''}${esc(x.n)}<div class="hint">Usually every ${x.avg} days · last bought ${x.since} days ago</div></div><button data-a="${esc(x.n)}">Add</button></div>`).join('')||'<p class="hint">Nothing due. Suggestions appear after you’ve bought an item twice.</p>'}
   <h2>Most bought</h2>${top.map(t=>`<div style="margin:8px 0"><div style="display:flex;justify-content:space-between"><span>${esc(t.n)}</span><span class="hint">${t.c}×</span></div><div class="bar" style="width:${t.c/mx*100}%"></div></div>`).join('')||'<p class="hint">Check off items on your list to build the log.</p>'}`;
 }
 function vPrices(){
@@ -287,12 +303,33 @@ function render(){
   $('#nav').style.display=tab==='home'?'none':'flex';$('#modeBtn').textContent=tab==='home'?'Food':'Home';
   const a=document.activeElement,id=a&&a.id,v=a&&a.value;
   ({list:vList,restock:vRestock,prices:vPrices,receipt:vReceipt,home:vHome})[tab]();
+  if($('#sdlg').open&&!$('#sdlg').contains(document.activeElement))fillStores();
   if(id&&$('#'+id)&&['ni','pn','pp','pq','nst','tn','te','hn','hr'].includes(id)){const e=$('#'+id);e.value=v;e.focus()}
 }
 
 let editId=null,showDone=false;
 function openEdit(id){const it=S.items.find(x=>x.id===id);if(!it)return;editId=id;
   $('#e_n').value=it.n;$('#e_q').value=it.q||'';$('#e_u').innerHTML=unitOpts(it.un,true);$('#e_s').innerHTML=opts(it.s);$('#e_c').innerHTML='<option value="">Auto ('+guess(it.n)+')</option>'+CATS.map(c=>`<option ${c===it.c?'selected':''}>${c}</option>`).join('');$('#e_o').checked=!!it.o;$('#edlg').showModal()}
+function fillStores(){
+  $('#sbody').innerHTML=S.stores.map(n=>`<div class="row"><input data-sn="${esc(n)}" value="${esc(n)}" style="margin:0"><button class="x" data-sd="${esc(n)}" aria-label="Delete ${esc(n)}">✕</button></div>`).join('')+`<div class="row"><input id="ns2" placeholder="Add a store" style="margin:0"><button class="g" id="sadd2">Add</button></div>`;
+}
+function renameStore(o,n){
+  n=n.trim();if(!n||n===o)return fillStores();
+  S.items.forEach(i=>{if(i.s===o){i.s=n;i.u=now()}});
+  S.prices.forEach(p=>{if(p.s===o){p.s=n;p.u=now()}});
+  S.hist.forEach(h=>{if(h.s===o){h.s=n;h.u=now()}});
+  const has=S.stores.some(x=>x.toLowerCase()===n.toLowerCase()&&x!==o);
+  S.stores=has?S.stores.filter(x=>x!==o):S.stores.map(x=>x===o?n:x);
+  save();fillStores();
+}
+function deleteStore(n){
+  if(S.stores.length<=1){alert('Keep at least one store.');return}
+  if(!confirm(`Delete “${n}”? Items assigned to it move to Any store, and its saved prices are removed.`))return;
+  S.items.forEach(i=>{if(i.s===n){i.s='';i.u=now()}});
+  S.prices.forEach(p=>{if(p.s===n&&!p.d){p.d=true;p.u=now()}});
+  S.stores=S.stores.filter(x=>x!==n);
+  save();fillStores();
+}
 let hsub='tasks',openT=null,logFor=null;
 const todayStr=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const fmtD=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
@@ -347,6 +384,10 @@ document.addEventListener('click',async e=>{
       if(log)S.hist.push({id:uid(),n:r.n,t:now(),s,u:now()});
     });rows=[];save();tab='prices';render();
   }
+  else if(t.id==='mstores'){fillStores();$('#sdlg').showModal()}
+  else if(d.sd!==undefined)deleteStore(d.sd);
+  else if(t.id==='sadd2'){const v=$('#ns2').value.trim();if(v&&!S.stores.some(x=>x.toLowerCase()===v.toLowerCase())){S.stores.push(v);save()}fillStores()}
+  else if(t.id==='sclose')$('#sdlg').close();
   else if(t.id==='modeBtn'){tab=tab==='home'?'list':'home';render()}
   else if(d.hs){hsub=d.hs;render()}
   else if(t.id==='tadd'){addTask($('#tn').value,$('#te').value)}
@@ -373,6 +414,7 @@ document.addEventListener('change',async e=>{
   const t=e.target,d=t.dataset||{};
   if(d.t)toggle(d.t);
   else if(d.s){const it=S.items.find(x=>x.id===d.s);it.s=t.value;it.u=now();save()}
+  else if(d.sn!==undefined)renameStore(d.sn,t.value);
   else if(d.hd){const x=S.house.find(y=>y.id===d.hd);x.done=t.checked;x.u=now();save()}
   else if(d.ev){const x=S.tasks.find(y=>y.id===d.ev);x.every=parseInt(t.value)||0;x.u=now();save()}
   else if(d.k!==undefined)rows[d.k].on=t.checked;
