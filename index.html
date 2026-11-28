@@ -3,15 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Groceries</title>
+<title>Food Is Medicine</title>
 <style>
-:root{--bg:#fff;--sf:#fff;--tx:#202124;--mu:#5f6368;--ln:#e0e0e0;--ac:#fbbc04;--on:#202124;--tg:#b06000;--ac2:#fef7e0;--wn:#b3261e;--wn2:#fce8e6;box-sizing:border-box}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#202124;--sf:#202124;--tx:#e8eaed;--mu:#9aa0a6;--ln:#5f6368;--ac:#fdd663;--on:#202124;--tg:#fdd663;--ac2:#41331c;--wn:#f28b82;--wn2:#5c2b29}}
+:root{--bg:#0d0b10;--sf:#16121c;--s2:#1c1824;--tx:rgba(255,255,255,.88);--mu:rgba(255,255,255,.5);--ln:rgba(255,255,255,.09);--ac:#a8e6b0;--on:#0d0b10;--tg:#a8e6b0;--ac2:rgba(168,230,176,.12);--wn:#f4a4a4;--wn2:rgba(244,164,164,.14);color-scheme:dark;box-sizing:border-box}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 "Google Sans",Roboto,"Segoe UI",system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+body{margin:0;background:var(--bg);color:var(--tx);font:300 16px/1.45 "DM Sans",system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 main{max-width:680px;margin:0 auto;padding:12px 14px 90px}
-h1{font:500 22px "Google Sans",Roboto,system-ui,sans-serif;margin:6px 0}
-h2{font:500 16px "Google Sans",Roboto,system-ui,sans-serif;margin:18px 0 6px}
+h1{font:italic 400 30px "Cormorant Garamond",Georgia,serif;color:var(--ac);letter-spacing:.02em;margin:6px 0}
+h2{font:400 21px "Cormorant Garamond",Georgia,serif;margin:18px 0 6px}
 header{display:flex;justify-content:space-between;align-items:center}
 button,input,select{font:inherit;color:inherit}
 input,select{background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:9px 10px;min-width:0}
@@ -48,15 +47,37 @@ dialog input{width:100%;margin:4px 0 10px}
 .sw input:focus-visible+span{outline:2px solid var(--ac)}
 .cat{font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;margin-top:10px;color:var(--mu)}
 #setup{position:fixed;inset:0;background:var(--bg);z-index:20;overflow:auto}#setup .sp{max-width:440px;margin:0 auto;padding:40px 16px}
+body::before,body::after{content:'';position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0}
+body::before{width:420px;height:420px;top:-120px;right:-120px;background:rgba(168,230,176,.07)}
+body::after{width:360px;height:360px;bottom:-100px;left:-100px;background:rgba(184,160,216,.06)}
+main{position:relative;z-index:1}header{flex-wrap:wrap;gap:4px}
+input,select{background:var(--s2);border-radius:12px;color:var(--tx)}
+button{font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;border-radius:99px}
+button.g{border-color:rgba(255,255,255,.14)}
+#sug button,.it select{text-transform:none;letter-spacing:0;font-size:14px}.it select{font-size:13px}
+.note{border-radius:20px;box-shadow:0 0 40px rgba(0,0,0,.45);padding:12px 18px 14px}
+.nt{font:400 20px "Cormorant Garamond",Georgia,serif}
+.note.add input#ni{background:none;font-weight:300}
+.card{border-radius:16px}
+nav{background:rgba(22,18,28,.92);backdrop-filter:blur(14px);z-index:5}
+nav button{font-size:11px;letter-spacing:.1em}
+.sw span{background:var(--s2);border:1px solid rgba(255,255,255,.15)}
+.sw span::after{background:var(--mu)}.sw input:checked+span{background:var(--ac)}.sw input:checked+span::after{background:var(--on)}
+dialog{border-radius:20px}dialog::backdrop{background:rgba(0,0,0,.6)}
+.cat{color:rgba(184,160,216,.85)}
+.sub button.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
+.hrow{display:flex;gap:8px;align-items:center;font-size:14px;padding:4px 0}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
 </head>
 <body>
 <main>
-<header><h1>Groceries</h1><span><span class="hint" id="st"><i class="dot"></i>Connecting…</span> <button class="g" id="cfgBtn">Share</button></span></header>
+<header><h1>Food Is Medicine</h1><span><span class="hint" id="st"><i class="dot"></i>Connecting…</span> <button class="g" id="modeBtn">Home</button> <button class="g" id="cfgBtn">Share</button></span></header>
 <section id="v-list"></section>
 <section id="v-restock" hidden></section>
 <section id="v-prices" hidden></section>
 <section id="v-receipt" hidden></section>
+<section id="v-home" hidden></section>
 </main>
 <nav id="nav"></nav>
 
@@ -66,7 +87,12 @@ dialog input{width:100%;margin:4px 0 10px}
 <div class="row"><button type="button" id="copyl">Copy link</button><button type="button" class="g" id="leave">Leave list</button><button class="g" value="cancel">Close</button></div><div class="hint" id="cpd"></div>
 </form></dialog>
 
-<div id="setup" hidden><div class="sp"><h1>Groceries</h1><p class="hint">One live list for the two of you. No accounts needed.</p>
+<dialog id="ldlg"><form method="dialog" style="margin:0"><h2 style="margin-top:0" id="l_t">Log</h2>
+<label>Date done<input id="l_d" type="date"></label>
+<label>Notes (optional)<input id="l_n" placeholder="e.g. Replaced with a 16x25x1 filter"></label>
+<div class="row"><button value="ok" id="l_save">Save</button><button class="g" value="cancel">Cancel</button></div></form></dialog>
+
+<div id="setup" hidden><div class="sp"><h1>Food Is Medicine</h1><p class="hint">One live list for the two of you. No accounts needed.</p>
 <div class="note"><div class="nt">Start a new shared list</div><p id="gcode" style="font-size:22px;font-weight:500;margin:6px 0">—</p><div class="row"><button class="g" id="gnew">New code</button><button id="gcreate">Create list</button></div><div class="hint" id="cerr"></div></div>
 <div class="note"><div class="nt">Join your partner’s list</div><div class="row"><input id="jcode" placeholder="e.g. moon-river-1234" autocapitalize="none"><button id="gjoin">Join</button></div><div class="hint" id="jerr"></div></div></div></div>
 
@@ -107,8 +133,11 @@ function cmpVals(m){const ks=Object.keys(m),f=new Set(ks.map(k=>upr(m[k])!==null
   if(f.size===1&&!f.has('x')){const g=[...f][0];return{v:Object.fromEntries(ks.map(k=>[k,upr(m[k])])),lab:'/'+FB[g]}}
   return{v:Object.fromEntries(ks.map(k=>[k,m[k].p])),lab:''}}
 const fmtP=(v,lab)=>'$'+v.toFixed(lab&&v<1?3:2)+lab;
-let S={items:[],prices:[],hist:[],stores:['Costco','Trader Joe’s','Safeway']};
-let tab='list',rows=[],code=null,unsub=null,R={items:{},prices:{},hist:{},stores:{}};
+const COLL=['items','prices','hist','tasks','logs','house'];
+const emptyS=st=>({items:[],prices:[],hist:[],tasks:[],logs:[],house:[],stores:st});
+const newR=()=>({items:{},prices:{},hist:{},tasks:{},logs:{},house:{},stores:{}});
+let S=emptyS(['Costco','Trader Joe’s','Safeway']);
+let tab='list',rows=[],code=null,unsub=null,R=newR();
 const DEF=[...S.stores];
 
 /* ---------- live sync (Firebase Realtime Database, shared by couple code) ---------- */
@@ -119,7 +148,7 @@ const get=p=>api(p),set=(p,v)=>api(p,'PUT',v);
 let pending=0,es=null,tt=null;
 function flush(){
   if(!code)return;const jobs=[];
-  for(const c of['items','prices','hist'])for(const r of S[c]){const j=JSON.stringify(r);if(j!==R[c][r.id]){R[c][r.id]=j;jobs.push([c,r.id,r])}}
+  for(const c of COLL)for(const r of S[c]){const j=JSON.stringify(r);if(j!==R[c][r.id]){R[c][r.id]=j;jobs.push([c,r.id,r])}}
   for(const n of S.stores){const k=sk(n);if(!R.stores[k]){R.stores[k]=1;jobs.push(['stores',k,n])}}
   jobs.forEach(([c,id,v])=>{pending++;api(`groceries/${code}/${c}/${encodeURIComponent(id)}`,'PUT',v).catch(()=>{R[c][id]=undefined;status('Sync error','err')}).finally(()=>{if(--pending===0)refresh()})});
 }
@@ -128,8 +157,8 @@ async function refresh(){
   if(!code||pending)return;
   try{
     const d=await api('groceries/'+code)||{};if(pending)return;
-    R={items:{},prices:{},hist:{},stores:{}};
-    for(const k of['items','prices','hist']){S[k]=Object.values(d[k]||{});S[k].forEach(r=>R[k][r.id]=JSON.stringify(r))}
+    R=newR();
+    for(const k of COLL){S[k]=Object.values(d[k]||{});S[k].forEach(r=>R[k][r.id]=JSON.stringify(r))}
     const st=Object.entries(d.stores||{});st.forEach(([k])=>R.stores[k]=1);
     S.stores=st.length?st.map(x=>x[1]):[...DEF];
     render();flush();
@@ -147,7 +176,7 @@ function listen(c){
 setInterval(refresh,20000);
 function enter(c){
   code=c;localStorage.setItem('gcode',c);history.replaceState(null,'','#'+encodeURIComponent(c));
-  S={items:[],prices:[],hist:[],stores:[...DEF]};$('#setup').hidden=true;render();listen(c);
+  S=emptyS([...DEF]);$('#setup').hidden=true;render();listen(c);
 }
 const ADJ=['moon','rose','star','dawn','mist','silk','jade','sage','fern','gold','iris','opal','reef','snow','dusk','tide','glow','ember','coral','frost'],
 NOUN=['river','bloom','light','dream','petal','grace','haven','spark','cloud','stone','flame','cedar','grove','field','shore','pearl','amber','drift','crest','echo'];
@@ -254,15 +283,49 @@ function parseReceipt(txt){
 
 function render(){
   $('#nav').innerHTML=[['list','List'],['restock','Insights'],['prices','Prices'],['receipt','Receipt']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-tab="${k}">${l}${k==='restock'&&restock().length?` (${restock().length})`:''}</button>`).join('');
-  ['list','restock','prices','receipt'].forEach(k=>$('#v-'+k).hidden=tab!==k);
+  ['list','restock','prices','receipt','home'].forEach(k=>$('#v-'+k).hidden=tab!==k);
+  $('#nav').style.display=tab==='home'?'none':'flex';$('#modeBtn').textContent=tab==='home'?'Food':'Home';
   const a=document.activeElement,id=a&&a.id,v=a&&a.value;
-  ({list:vList,restock:vRestock,prices:vPrices,receipt:vReceipt})[tab]();
-  if(id&&$('#'+id)&&['ni','pn','pp','pq','nst'].includes(id)){const e=$('#'+id);e.value=v;e.focus()}
+  ({list:vList,restock:vRestock,prices:vPrices,receipt:vReceipt,home:vHome})[tab]();
+  if(id&&$('#'+id)&&['ni','pn','pp','pq','nst','tn','te','hn','hr'].includes(id)){const e=$('#'+id);e.value=v;e.focus()}
 }
 
 let editId=null,showDone=false;
 function openEdit(id){const it=S.items.find(x=>x.id===id);if(!it)return;editId=id;
   $('#e_n').value=it.n;$('#e_q').value=it.q||'';$('#e_u').innerHTML=unitOpts(it.un,true);$('#e_s').innerHTML=opts(it.s);$('#e_c').innerHTML='<option value="">Auto ('+guess(it.n)+')</option>'+CATS.map(c=>`<option ${c===it.c?'selected':''}>${c}</option>`).join('');$('#e_o').checked=!!it.o;$('#edlg').showModal()}
+let hsub='tasks',openT=null,logFor=null;
+const todayStr=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const fmtD=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+const agoT=t=>{const d=Math.max(0,Math.floor((now()-t)/DAY));return d===0?'today':d===1?'yesterday':d<14?d+' days ago':d<60?Math.floor(d/7)+' weeks ago':Math.floor(d/30)+' months ago'};
+const lastLog=id=>live(S.logs).filter(l=>l.tid===id).sort((a,b)=>b.t-a.t)[0];
+const TASK_IDEAS=['Downstairs restroom','Upstairs restroom','Kitchen','Bedroom','Vacuum floors','AC filter|90','Smoke detector batteries|180'];
+const ROOMS=['Kitchen','Living room','Bedroom','Bathroom','Garage','Basement','Yard','Hallway'];
+function addTask(n,e){n=(n||'').trim();if(!n)return;S.tasks.push({id:uid(),n,every:parseInt(e)||0,u:now()});save()}
+function vHome(){
+  let h=`<div class="row sub"><button class="g ${hsub==='tasks'?'on':''}" data-hs="tasks">Cleaning &amp; upkeep</button><button class="g ${hsub==='house'?'on':''}" data-hs="house">House list</button></div>`;
+  if(hsub==='tasks'){
+    const tasks=live(S.tasks).map(t=>({t,l:lastLog(t.id)})).sort((a,b)=>(a.l?a.l.t:0)-(b.l?b.l.t:0));
+    h+=`<div class="note add"><div class="row" style="margin:0"><input id="tn" placeholder="Room or task, e.g. Downstairs restroom" autocomplete="off"><button id="tadd">Add</button></div>
+    <div class="row" style="margin:4px 0 0"><span class="hint">Repeat every</span><input id="te" type="number" inputmode="numeric" placeholder="days" style="width:84px"><span class="hint">(optional)</span></div></div>`;
+    if(!tasks.length)h+=`<p class="hint">Quick start:</p><div class="row" style="flex-wrap:wrap">${TASK_IDEAS.map(x=>`<button class="g" style="text-transform:none;letter-spacing:0;font-size:14px" data-tp="${esc(x)}">${esc(x.split('|')[0])}</button>`).join('')}</div>`;
+    h+=tasks.map(({t,l})=>{
+      const over=t.every&&(!l||(now()-l.t)/DAY>t.every);
+      const logs=live(S.logs).filter(x=>x.tid===t.id).sort((a,b)=>b.t-a.t);
+      return`<div class="note"><div class="it" style="align-items:flex-start"><div class="n" data-ot="${t.id}" style="cursor:pointer"><div class="nt">${esc(t.n)}${over?' <span class="tag bad">Due</span>':''}</div>
+      <div class="hint">${l?`Last done ${fmtD(l.t)} · ${agoT(l.t)}`:'Never logged'}${t.every?` · every ${t.every} days`:''}</div>${l&&l.note?`<div class="hint">${esc(l.note)}</div>`:''}</div><button data-lg="${t.id}">Log</button></div>
+      ${openT===t.id?`<div class="cat">History</div>${logs.map(x=>`<div class="hrow"><span style="flex:1">${fmtD(x.t)}${x.note?' · '+esc(x.note):''}</span><button class="x" data-dl="${x.id}">✕</button></div>`).join('')||'<div class="hint">Nothing logged yet</div>'}
+      <div class="hrow"><span class="hint">Repeat every</span><input type="number" inputmode="numeric" data-ev="${t.id}" value="${t.every||''}" placeholder="days" style="width:84px"><span class="hint">days</span></div>
+      <div class="row"><button class="g" data-rt="${t.id}">Remove task</button></div>`:''}</div>`}).join('');
+  }else{
+    const items=live(S.house),rooms=[...new Set([...items.map(x=>x.r).filter(Boolean),...ROOMS])],g={};
+    items.forEach(x=>(g[x.r||'General']=g[x.r||'General']||[]).push(x));
+    h+=`<div class="note add"><div class="row" style="margin:0"><input id="hn" placeholder="e.g. Shelves, snow shovel, ice melt" autocomplete="off"><button id="hadd">Add</button></div>
+    <div class="row" style="margin:4px 0 0"><input id="hr" list="rooms" placeholder="Room or area (optional)" style="flex:1"><datalist id="rooms">${rooms.map(r=>`<option value="${esc(r)}">`).join('')}</datalist></div></div>`;
+    h+=Object.keys(g).sort().map(k=>`<div class="note"><div class="nt">${esc(k)}</div>${g[k].sort((a,b)=>a.done-b.done||a.n.localeCompare(b.n)).map(x=>`<div class="it ${x.done?'done':''}"><input type="checkbox" ${x.done?'checked':''} data-hd="${x.id}"><div class="n">${esc(x.n)}</div><button class="x" data-hx="${x.id}" aria-label="Remove">✕</button></div>`).join('')}</div>`).join('')||'<p class="hint" style="text-align:center;margin:40px 0">Add projects and things to buy for the house</p>';
+    if(items.some(x=>x.done))h+='<div class="row"><button class="g" id="hclr">Delete checked items</button></div>';
+  }
+  $('#v-home').innerHTML=h;
+}
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{
   const t=e.target,d=t.dataset||{};
@@ -284,9 +347,21 @@ document.addEventListener('click',async e=>{
       if(log)S.hist.push({id:uid(),n:r.n,t:now(),s,u:now()});
     });rows=[];save();tab='prices';render();
   }
+  else if(t.id==='modeBtn'){tab=tab==='home'?'list':'home';render()}
+  else if(d.hs){hsub=d.hs;render()}
+  else if(t.id==='tadd'){addTask($('#tn').value,$('#te').value)}
+  else if(d.tp){const p=d.tp.split('|');addTask(p[0],p[1])}
+  else if(d.lg){logFor=d.lg;$('#l_d').value=todayStr();$('#l_n').value='';$('#l_t').textContent=S.tasks.find(x=>x.id===logFor).n;$('#ldlg').showModal()}
+  else if(t.id==='l_save'){const v=$('#l_d').value;S.logs.push({id:uid(),tid:logFor,t:v?new Date(v+'T12:00:00').getTime():now(),note:$('#l_n').value.trim(),u:now()});save()}
+  else if(d.ot){openT=openT===d.ot?null:d.ot;render()}
+  else if(d.dl){const l=S.logs.find(x=>x.id===d.dl);l.d=true;l.u=now();save()}
+  else if(d.rt){if(confirm('Remove this task and its history?')){const x=S.tasks.find(y=>y.id===d.rt);x.d=true;x.u=now();save()}}
+  else if(t.id==='hadd'){const n=$('#hn').value.trim();if(n){S.house.push({id:uid(),n,r:$('#hr').value.trim(),done:false,u:now()});save()}}
+  else if(d.hx){const x=S.house.find(y=>y.id===d.hx);x.d=true;x.u=now();save()}
+  else if(t.id==='hclr'){S.house.forEach(x=>{if(x.done&&!x.d){x.d=true;x.u=now()}});save()}
   else if(t.id==='cfgBtn'){$('#sc').textContent=code||'';$('#cpd').textContent='';$('#dlg').showModal()}
   else if(t.id==='copyl'){try{await navigator.clipboard.writeText(location.origin+location.pathname+'#'+encodeURIComponent(code));$('#cpd').textContent='Link copied'}catch(e){$('#cpd').textContent='Copy failed. Share the code instead.'}}
-  else if(t.id==='leave'){if(confirm('Leave this list? You can rejoin with the same code.')){if(es)es.close();es=null;code=null;localStorage.removeItem('gcode');history.replaceState(null,'',location.pathname);S={items:[],prices:[],hist:[],stores:[...DEF]};$('#dlg').close();$('#setup').hidden=false;gen()}}
+  else if(t.id==='leave'){if(confirm('Leave this list? You can rejoin with the same code.')){if(es)es.close();es=null;code=null;localStorage.removeItem('gcode');history.replaceState(null,'',location.pathname);S=emptyS([...DEF]);$('#dlg').close();$('#setup').hidden=false;gen()}}
   else if(t.id==='gnew')gen();
   else if(t.id==='gcreate'){const c=$('#gcode').textContent;$('#cerr').textContent='';
     try{if(await get('groceries/'+c+'/created')!==null){gen();$('#cerr').textContent='Code taken. Try the new one.';return}
@@ -298,6 +373,8 @@ document.addEventListener('change',async e=>{
   const t=e.target,d=t.dataset||{};
   if(d.t)toggle(d.t);
   else if(d.s){const it=S.items.find(x=>x.id===d.s);it.s=t.value;it.u=now();save()}
+  else if(d.hd){const x=S.house.find(y=>y.id===d.hd);x.done=t.checked;x.u=now();save()}
+  else if(d.ev){const x=S.tasks.find(y=>y.id===d.ev);x.every=parseInt(t.value)||0;x.u=now();save()}
   else if(d.k!==undefined)rows[d.k].on=t.checked;
   else if(d.n!==undefined)rows[d.n].n=t.value;
   else if(d.p!==undefined)rows[d.p].p=t.value;
@@ -312,7 +389,7 @@ document.addEventListener('change',async e=>{
   }
 });
 document.addEventListener('input',e=>{if(e.target.id==='ni')showSug()});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ni')addItem(e.target.value,$('#ns').value,0,'',$('#no').checked)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tn')addTask(e.target.value,$('#te').value);if(e.key==='Enter'&&e.target.id==='hn')$('#hadd').click();if(e.key==='Enter'&&e.target.id==='ni')addItem(e.target.value,$('#ns').value,0,'',$('#no').checked)});
 
 const hc=location.hash?decodeURIComponent(location.hash.slice(1)):null,sc=hc||localStorage.getItem('gcode');
 gen();render();
