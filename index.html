@@ -22,7 +22,7 @@ nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--sf);bor
 nav button{flex:1;background:none;color:var(--mu);border-radius:0;padding:13px 4px;font-size:14px}
 nav button.on{color:var(--tg);font-weight:600;box-shadow:inset 0 2px var(--ac)}
 .it{display:flex;align-items:center;gap:12px;padding:7px 0}
-.it input[type=checkbox]{width:20px;height:20px;accent-color:var(--tg);flex:none}
+.it input[type=checkbox]{width:26px;height:26px;accent-color:var(--tg);flex:none}
 .it select{border:0;background:none;color:var(--mu);font-size:13px;max-width:96px;padding:4px}
 .note{background:var(--sf);border:1px solid var(--ln);border-radius:10px;box-shadow:0 1px 2px rgba(60,64,67,.3);padding:8px 16px 10px;margin:14px 0}
 .nt{font-weight:500;font-size:15px;margin:4px 0}
@@ -68,6 +68,10 @@ dialog{border-radius:20px}dialog::backdrop{background:rgba(0,0,0,.6)}
 .sub button.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
 .hrow{display:flex;gap:8px;align-items:center;font-size:14px;padding:4px 0}
 .em{font-size:18px}
+textarea{width:100%;margin:4px 0 10px;background:var(--s2);border:1px solid var(--ln);border-radius:12px;padding:9px 10px;color:var(--tx);font:inherit;resize:vertical}
+.it input[type=checkbox]{-webkit-appearance:none;appearance:none;width:30px;height:30px;margin:0;flex:none;border-radius:50%;border:2px solid #ff9a52;background:radial-gradient(circle at 32% 28%,rgba(255,170,100,.30),rgba(255,154,82,.04) 70%);box-shadow:0 0 12px rgba(255,154,82,.35),inset 0 0 6px rgba(255,154,82,.15);cursor:pointer;transition:transform .12s,background .15s,box-shadow .15s,border-color .15s}
+.it input[type=checkbox]:active{transform:scale(.88)}
+.it input[type=checkbox]:checked{background:var(--ac) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%230d0b10' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/68% no-repeat;border-color:var(--ac);box-shadow:0 0 12px rgba(168,230,176,.4)}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
 </head>
@@ -87,6 +91,11 @@ dialog{border-radius:20px}dialog::backdrop{background:rgba(0,0,0,.6)}
 <p id="sc" style="font-size:22px;font-weight:500;margin:6px 0"></p>
 <div class="row"><button type="button" id="copyl">Copy link</button><button type="button" class="g" id="leave">Leave list</button><button class="g" value="cancel">Close</button></div><div class="hint" id="cpd"></div>
 </form></dialog>
+
+<dialog id="hdlg"><form method="dialog" style="margin:0"><h2 style="margin-top:0">Edit item</h2>
+<label>Name<input id="h_n"></label><label>Room or area<input id="h_r" list="rooms"></label>
+<label>Notes<textarea id="h_o" rows="4" placeholder="Sizes, links, model numbers…"></textarea></label>
+<div class="row"><button value="ok" id="h_save">Save</button><button class="g" value="cancel">Cancel</button></div></form></dialog>
 
 <dialog id="sdlg"><h2 style="margin-top:0">Stores</h2><p class="hint">Edit a name to fix a typo. Changes apply to your items and prices.</p><div id="sbody"></div><div class="row"><button id="sclose">Done</button></div></dialog>
 
@@ -251,8 +260,8 @@ function opts(sel){return`<option value="">Any store</option>`+S.stores.map(s=>`
 function vList(){
   const items=live(S.items),open=items.filter(i=>!i.done),done=items.filter(i=>i.done);
     const groups={};open.forEach(i=>(groups[i.s||'Any store']=groups[i.s||'Any store']||[]).push(i));
-  const row=i=>{const c=cheapest(i.n,i.o);return`<div class="it ${i.done?'done':''}"><input type="checkbox" ${i.done?'checked':''} data-t="${i.id}"><div class="n" data-e="${i.id}" style="cursor:pointer">${emo(i.n)?`<span class="em">${emo(i.n)}</span> `:''}${esc(i.n)}${i.o?' <span class="tag">Organic</span>':''}${i.q?` <span class="tag">${i.q}${i.un?' '+UL[i.un]:''}</span>`:''}${c&&!i.done?`<div class="hint">Best: ${c.t} at ${esc(c.s)}</div>`:''}</div>
-  <select data-s="${i.id}" style="max-width:120px">${opts(i.s)}</select><button class="x" data-r="${i.id}" aria-label="Remove">✕</button></div>`};
+  const row=i=>{const c=cheapest(i.n,i.o);return`<div class="it ${i.done?'done':''}"><button class="x" data-r="${i.id}" aria-label="Remove">✕</button><div class="n" data-e="${i.id}" style="cursor:pointer">${emo(i.n)?`<span class="em">${emo(i.n)}</span> `:''}${esc(i.n)}${i.o?' <span class="tag">Organic</span>':''}${i.q?` <span class="tag">${i.q}${i.un?' '+UL[i.un]:''}</span>`:''}${c&&!i.done?`<div class="hint">Best: ${c.t} at ${esc(c.s)}</div>`:''}</div>
+  <select data-s="${i.id}" style="max-width:120px">${opts(i.s)}</select><input type="checkbox" ${i.done?'checked':''} data-t="${i.id}"></div>`};
   $('#v-list').innerHTML=`<div class="note add"><div class="row" style="margin:0"><span style="font-size:22px;color:var(--mu)">+</span><input id="ni" placeholder="List item" autocomplete="off"><button id="add">Add</button></div>
   <div class="row" id="sug" style="flex-wrap:wrap;margin:0 0 4px"></div>
   <div class="row" style="margin:4px 0 0"><select id="ns" style="flex:1">${opts('')}</select><label class="sw"><input type="checkbox" id="no"><span></span>Organic</label></div></div>
@@ -267,16 +276,17 @@ function vRestock(){
   $('#v-restock').innerHTML=`<h2>Time to buy again</h2>${r.map(x=>`<div class="card it" style="border-bottom:0"><div class="n">${emo(x.n)?`<span class="em">${emo(x.n)}</span> `:''}${esc(x.n)}<div class="hint">Usually every ${x.avg} days · last bought ${x.since} days ago</div></div><button data-a="${esc(x.n)}">Add</button></div>`).join('')||'<p class="hint">Nothing due. Suggestions appear after you’ve bought an item twice.</p>'}
   <h2>Most bought</h2>${top.map(t=>`<div style="margin:8px 0"><div style="display:flex;justify-content:space-between"><span>${esc(t.n)}</span><span class="hint">${t.c}×</span></div><div class="bar" style="width:${t.c/mx*100}%"></div></div>`).join('')||'<p class="hint">Check off items on your list to build the log.</p>'}`;
 }
+let priceMsg='',lastStore='';
 function vPrices(){
   const by={};live(S.prices).forEach(p=>(by[key(p.n)+(p.o?'|o':'')]=by[key(p.n)+(p.o?'|o':'')]||{n:p.n,o:!!p.o}));
-  const cmp=Object.values(by).map(b=>{const m=storePrices(b.n,b.o);return{n:b.n,o:b.o,m,c:cmpVals(m)}}).filter(x=>Object.keys(x.m).length>1);
+  const cmp=Object.values(by).map(b=>{const m=storePrices(b.n,b.o);return{n:b.n,o:b.o,m,c:cmpVals(m)}}).sort((a,b)=>a.n.localeCompare(b.n));
   $('#v-prices').innerHTML=`<h2>Log a price</h2><div class="row"><input id="pn" list="nm2" placeholder="Item"><datalist id="nm2">${[...new Set(Object.values(by).map(b=>b.n))].map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div>
-  <div class="row"><select id="ps">${S.stores.map(s=>`<option>${esc(s)}</option>`).join('')}</select><input id="pp" type="number" step="0.01" inputmode="decimal" placeholder="Price" style="flex:1"></div>
+  <div class="row"><select id="ps">${S.stores.map(s=>`<option ${s===lastStore?'selected':''}>${esc(s)}</option>`).join('')}</select><input id="pp" type="number" step="0.01" inputmode="decimal" placeholder="Price" style="flex:1"></div>
   <div class="row"><label class="sw"><input type="checkbox" id="po"><span></span>Organic</label></div>
   <div class="row"><input id="pq" type="number" step="any" inputmode="decimal" placeholder="Package size (optional)" style="flex:1"><select id="pu">${unitOpts('oz')}</select><button id="padd">Save</button></div>
   <p class="hint">Add the package size to compare by price per ounce, fluid ounce or each.</p>
-  <h2>Store comparison</h2><div class="sc">${cmp.map(x=>{const k=Object.keys(x.m).sort((a,b)=>x.c.v[a]-x.c.v[b]),lo=x.c.v[k[0]];
-    return`<div class="card"><b>${esc(x.n)}</b>${x.o?' <span class="tag">Organic</span>':''}<table>${k.map((s,i)=>{const pc=(x.c.v[s]/lo-1)*100,r=x.m[s];return`<tr><td class="${i?'':'best'}">${esc(s)}</td><td class="${i?'':'best'}">${fmtP(x.c.v[s],x.c.lab)}<div class="hint">${r.q?r.q+' '+UL[r.un]+' · ':''}${money(r.p)}</div></td><td>${i?`<span class="tag ${pc>=15?'bad':''}">+${pc.toFixed(0)}%</span>`:'<span class="tag">Cheapest</span>'}</td></tr>`}).join('')}</table></div>`}).join('')||'<p class="hint">Log the same item at two or more stores to compare.</p>'}</div>`;
+  ${priceMsg?`<p class="hint" style="color:var(--ac)">${esc(priceMsg)}</p>`:''}<h2>Saved prices</h2><div class="sc">${cmp.map(x=>{const k=Object.keys(x.m).sort((a,b)=>x.c.v[a]-x.c.v[b]),lo=x.c.v[k[0]];
+    return`<div class="card"><b>${esc(x.n)}</b>${x.o?' <span class="tag">Organic</span>':''}<table>${k.map((s,i)=>{const pc=(x.c.v[s]/lo-1)*100,r=x.m[s];return`<tr><td class="${i?'':'best'}">${esc(s)}</td><td class="${i?'':'best'}">${fmtP(x.c.v[s],x.c.lab)}<div class="hint">${r.q?r.q+' '+UL[r.un]+' · ':''}${money(r.p)}</div></td><td>${i?`<span class="tag ${pc>=15?'bad':''}">+${pc.toFixed(0)}%</span>`:(k.length>1?'<span class="tag">Cheapest</span>':'')}</td><td style="width:32px"><button class="x" data-dp="${r.id}" aria-label="Delete price">✕</button></td></tr>`}).join('')}</table>${k.length<2?'<div class="hint">Log this item at another store to compare.</div>':''}</div>`}).join('')||'<p class="hint">Saved prices will appear here.</p>'}</div>`;
 }
 function vReceipt(){
   $('#v-receipt').innerHTML=`<h2>Scan a receipt</h2><div class="row"><select id="rs">${S.stores.map(s=>`<option>${esc(s)}</option>`).join('')}</select><input id="rf" type="file" accept="image/*" style="flex:1"></div>
@@ -330,7 +340,7 @@ function deleteStore(n){
   S.stores=S.stores.filter(x=>x!==n);
   save();fillStores();
 }
-let hsub='tasks',openT=null,logFor=null;
+let editH=null,hsub='tasks',openT=null,logFor=null;
 const todayStr=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const fmtD=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
 const agoT=t=>{const d=Math.max(0,Math.floor((now()-t)/DAY));return d===0?'today':d===1?'yesterday':d<14?d+' days ago':d<60?Math.floor(d/7)+' weeks ago':Math.floor(d/30)+' months ago'};
@@ -358,7 +368,7 @@ function vHome(){
     items.forEach(x=>(g[x.r||'General']=g[x.r||'General']||[]).push(x));
     h+=`<div class="note add"><div class="row" style="margin:0"><input id="hn" placeholder="e.g. Shelves, snow shovel, ice melt" autocomplete="off"><button id="hadd">Add</button></div>
     <div class="row" style="margin:4px 0 0"><input id="hr" list="rooms" placeholder="Room or area (optional)" style="flex:1"><datalist id="rooms">${rooms.map(r=>`<option value="${esc(r)}">`).join('')}</datalist></div></div>`;
-    h+=Object.keys(g).sort().map(k=>`<div class="note"><div class="nt">${esc(k)}</div>${g[k].sort((a,b)=>a.done-b.done||a.n.localeCompare(b.n)).map(x=>`<div class="it ${x.done?'done':''}"><input type="checkbox" ${x.done?'checked':''} data-hd="${x.id}"><div class="n">${esc(x.n)}</div><button class="x" data-hx="${x.id}" aria-label="Remove">✕</button></div>`).join('')}</div>`).join('')||'<p class="hint" style="text-align:center;margin:40px 0">Add projects and things to buy for the house</p>';
+    h+=Object.keys(g).sort().map(k=>`<div class="note"><div class="nt">${esc(k)}</div>${g[k].sort((a,b)=>a.done-b.done||a.n.localeCompare(b.n)).map(x=>`<div class="it ${x.done?'done':''}"><button class="x" data-hx="${x.id}" aria-label="Remove">✕</button><div class="n" data-eh="${x.id}" style="cursor:pointer">${esc(x.n)}${x.note?`<div class="hint">${esc(x.note)}</div>`:''}</div><input type="checkbox" ${x.done?'checked':''} data-hd="${x.id}"></div>`).join('')}</div>`).join('')||'<p class="hint" style="text-align:center;margin:40px 0">Add projects and things to buy for the house</p>';
     if(items.some(x=>x.done))h+='<div class="row"><button class="g" id="hclr">Delete checked items</button></div>';
   }
   $('#v-home').innerHTML=h;
@@ -366,7 +376,7 @@ function vHome(){
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{
   const t=e.target,d=t.dataset||{};
-  if(d.tab){tab=d.tab;render()}
+  if(d.tab){tab=d.tab;priceMsg='';render()}
   else if(t.id==='add'){addItem($('#ni').value,$('#ns').value,0,'',$('#no').checked)}
   else if(d.r){const it=S.items.find(x=>x.id===d.r);it.d=true;it.u=now();save()}
   else if(t.id==='clr'){S.items.forEach(i=>{if(i.done&&!i.d){i.d=true;i.u=now()}});save()}
@@ -376,7 +386,11 @@ document.addEventListener('click',async e=>{
   else if(d.sg!==undefined){const ni=$('#ni');ni.value=d.sg;showSug();ni.focus()}
   else if(t.id==='e_save'){const it=S.items.find(x=>x.id===editId);if(it){const n=$('#e_n').value.trim();if(n)it.n=n;it.q=parseFloat($('#e_q').value)||0;it.un=$('#e_u').value;it.s=$('#e_s').value;it.c=$('#e_c').value;it.o=$('#e_o').checked;it.u=now();save()}}
   else if(t.closest&&t.closest('[data-e]')){openEdit(t.closest('[data-e]').dataset.e)}
-  else if(t.id==='padd'){const n=$('#pn').value.trim(),p=parseFloat($('#pp').value);if(n&&p>0){const q=parseFloat($('#pq').value)||0;S.prices.push({id:uid(),n,s:$('#ps').value,p,q,un:$('#pu').value,o:$('#po').checked,u:now(),t:now()});save()}}
+  else if(t.id==='padd'){const n=$('#pn').value.trim(),p=parseFloat($('#pp').value);
+    if(!(n&&p>0)){priceMsg='Enter an item and a price first.';render();return}
+    const q=parseFloat($('#pq').value)||0,st=$('#ps').value;lastStore=st;priceMsg=`Saved ${n} at ${st} for ${money(p)}`;
+    S.prices.push({id:uid(),n,s:st,p,q,un:$('#pu').value,o:$('#po').checked,u:now(),t:now()});save()}
+  else if(d.dp){const x=S.prices.find(y=>y.id===d.dp);if(x){x.d=true;x.u=now();priceMsg='';save()}}
   else if(t.id==='rsave'){
     const s=$('#rs').value,log=$('#rlog').checked;
     rows.filter(r=>r.on&&r.n&&parseFloat(r.p)>0).forEach(r=>{
@@ -398,6 +412,8 @@ document.addEventListener('click',async e=>{
   else if(d.dl){const l=S.logs.find(x=>x.id===d.dl);l.d=true;l.u=now();save()}
   else if(d.rt){if(confirm('Remove this task and its history?')){const x=S.tasks.find(y=>y.id===d.rt);x.d=true;x.u=now();save()}}
   else if(t.id==='hadd'){const n=$('#hn').value.trim();if(n){S.house.push({id:uid(),n,r:$('#hr').value.trim(),done:false,u:now()});save()}}
+  else if(d.eh){const x=S.house.find(y=>y.id===d.eh);if(x){editH=x.id;$('#h_n').value=x.n;$('#h_r').value=x.r||'';$('#h_o').value=x.note||'';$('#hdlg').showModal()}}
+  else if(t.id==='h_save'){const x=S.house.find(y=>y.id===editH);if(x){const n=$('#h_n').value.trim();if(n)x.n=n;x.r=$('#h_r').value.trim();x.note=$('#h_o').value.trim();x.u=now();save()}}
   else if(d.hx){const x=S.house.find(y=>y.id===d.hx);x.d=true;x.u=now();save()}
   else if(t.id==='hclr'){S.house.forEach(x=>{if(x.done&&!x.d){x.d=true;x.u=now()}});save()}
   else if(t.id==='cfgBtn'){$('#sc').textContent=code||'';$('#cpd').textContent='';$('#dlg').showModal()}
