@@ -247,7 +247,12 @@ const emo=n=>{for(const[r,e]of EM)if(r.test(n))return e;return''};
 const guess=n=>{for(const[c,r]of KW)if(r.test(n))return c;return'Other'};
 const catOf=i=>i.c||guess(i.n);
 function addItem(n,s,q,un,o){n=n.trim();if(!n)return;
-  const ni=$('#ni'),no=$('#no');if(ni&&tab==='list'){ni.value='';showSug();if(no)no.checked=false;setTimeout(()=>ni.focus(),0)}S.items.push({id:uid(),n,s:s||'',q:parseFloat(q)||0,un:un||'',o:!!o,done:false,u:now()});save()}
+  const ni=$('#ni'),no=$('#no');
+  if(live(S.items).some(i=>!i.done&&key(i.n)===key(n)&&!!i.o===!!o)){
+    if(ni&&tab==='list'){ni.value='';showSug();lq=n;const sq=$('#sq');if(sq)sq.value=n;applySearch();const m=$('#dupmsg');if(m){m.style.display='block';setTimeout(()=>{m.style.display='none'},3000)}}
+    return}
+  if(ni&&tab==='list'){ni.value='';showSug();if(no)no.checked=false;setTimeout(()=>{const x=$('#ni');if(x)x.focus()},0)}
+  S.items.push({id:uid(),n,s:s||'',q:parseFloat(q)||0,un:un||'',o:!!o,done:false,u:now()});save()}
 function toggle(id){
   const it=S.items.find(x=>x.id===id);it.done=!it.done;it.u=now();
   if(it.done){const h={id:uid(),n:it.n,t:now(),s:it.s,u:now()};it.h=h.id;S.hist.push(h)}
@@ -271,13 +276,15 @@ function restock(){
 function opts(sel){return`<option value="">Any store</option>`+S.stores.map(s=>`<option ${s===sel?'selected':''}>${esc(s)}</option>`).join('')}
 function vList(){
   const items=live(S.items),open=items.filter(i=>!i.done),done=items.filter(i=>i.done);
-    const groups={};open.forEach(i=>(groups[i.s||'Any store']=groups[i.s||'Any store']||[]).push(i));
+    const groups={};open.forEach(i=>{const g=gm==='all'?'Shopping list':(i.s||'Any store');(groups[g]=groups[g]||[]).push(i)});
   const row=i=>{const c=cheapest(i.n,i.o);return`<div class="it ${i.done?'done':''}" data-nm="${esc(key(i.n))}"><button class="x" data-r="${i.id}" aria-label="Remove">✕</button><div class="n" data-e="${i.id}" style="cursor:pointer">${emo(i.n)?`<span class="em">${emo(i.n)}</span> `:''}${esc(i.n)}${i.o?' <span class="tag">Organic</span>':''}${i.q?` <span class="tag">${i.q}${i.un?' '+UL[i.un]:''}</span>`:''}${c&&!i.done?` <span class="hint" style="font-size:12px">· ${c.t} at ${esc(c.s)}</span>`:''}</div>
   <select data-s="${i.id}" style="max-width:120px">${opts(i.s)}</select><input type="checkbox" ${i.done?'checked':''} data-t="${i.id}"></div>`};
   $('#v-list').innerHTML=`<div class="note add"><div class="row" style="margin:0"><span style="font-size:22px;color:var(--mu)">+</span><input id="ni" placeholder="Grocery" autocomplete="off"><button id="add">Add</button></div>
   <div class="row" id="sug" style="flex-wrap:wrap;margin:0 0 4px"></div>
   <div class="row" style="margin:4px 0 0"><select id="ns" style="flex:1">${opts('')}</select><label class="sw"><input type="checkbox" id="no"><span></span>Organic</label></div></div>
   <input id="sq" type="search" placeholder="Search your list" value="${esc(lq)}" autocomplete="off" style="width:100%;margin:2px 0">
+  <p id="dupmsg" class="hint" style="display:none;color:var(--ac);text-align:center">Already on your list. Showing it below.</p>
+  <div class="row sub" style="margin:2px 0 4px"><button class="g ${gm==='store'?'on':''}" data-gm="store" style="padding:5px 12px;font-size:11px">By store</button><button class="g ${gm==='all'?'on':''}" data-gm="all" style="padding:5px 12px;font-size:11px">All together</button></div>
   <p id="nomatch" class="hint" style="display:none;text-align:center">Not on your list yet.</p>
   ${Object.keys(groups).sort().map(k=>{let last='';return`<div class="note" data-g="1"><div class="nt">${esc(k)}</div>`+groups[k].sort((a,b)=>CATS.indexOf(catOf(a))-CATS.indexOf(catOf(b))||a.n.localeCompare(b.n)).map(i=>{const c=catOf(i),h=c!==last?`<div class="cat">${c}</div>`:'';last=c;return h+row(i)}).join('')+'</div>'}).join('')||'<p class="hint" style="text-align:center;margin:40px 0">Items you add appear here</p>'}
   ${done.length?`<div class="note" data-g="1"><div class="nt" data-td="1" style="cursor:pointer">${showDone?'▾':'▸'} Checked items (${done.length})</div><div id="donebox" style="display:${showDone?'block':'none'}">${done.map(row).join('')}<div class="row"><button class="g" id="clr">Delete checked items</button></div></div></div>`:''}
@@ -332,17 +339,23 @@ function parseReceipt(txt){
   });return out;
 }
 
+let lastTab=null;
 function render(){
   $('#nav').innerHTML=[['list','List'],['restock','Insights'],['prices','Prices'],['receipt','Receipt']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-tab="${k}">${l}${k==='restock'&&restock().length?` (${restock().length})`:''}</button>`).join('');
   ['list','restock','prices','receipt','home'].forEach(k=>$('#v-'+k).hidden=tab!==k);
   $('#nav').style.display=tab==='home'?'none':'flex';$('#modeBtn').textContent=tab==='home'?'Food':'Home';
-  const a=document.activeElement,id=a&&a.id,v=a&&a.value;
+  const sec=$('#v-'+tab),y=window.scrollY,keep={};
+  sec.querySelectorAll('input[id],select[id],textarea[id]').forEach(e=>{if(e.type!=='file')keep[e.id]=e.type==='checkbox'?e.checked:e.value});
+  const af=document.activeElement,aid=af&&af.id&&sec.contains(af)&&af.matches('input:not([type=checkbox]):not([type=file]),textarea')?af.id:null,pos=aid?af.selectionStart:null;
   ({list:vList,restock:vRestock,prices:vPrices,receipt:vReceipt,home:vHome})[tab]();
+  for(const id in keep){const e=document.getElementById(id);if(e&&sec.contains(e)){if(e.type==='checkbox')e.checked=keep[id];else e.value=keep[id]}}
+  if(tab==='list')applySearch();
+  if(aid){const e=document.getElementById(aid);if(e){e.focus();try{e.setSelectionRange(pos,pos)}catch(_){}}}
   if($('#sdlg').open&&!$('#sdlg').contains(document.activeElement))fillStores();
-  if(id&&$('#'+id)&&['ni','pn','pp','pq','pt','tn','te','hn','hr'].includes(id)){const e=$('#'+id);e.value=v;e.focus()}
+  if(lastTab===tab)window.scrollTo(0,y);lastTab=tab;
 }
 
-let editId=null,showDone=false,lq='',editP=null;
+let editId=null,showDone=false,lq='',editP=null,gm=localStorage.getItem('gm')||'store';
 function openEdit(id){const it=S.items.find(x=>x.id===id);if(!it)return;editId=id;
   $('#e_n').value=it.n;$('#e_q').value=it.q||'';$('#e_u').innerHTML=unitOpts(it.un,true);$('#e_s').innerHTML=opts(it.s);$('#e_c').innerHTML='<option value="">Auto ('+guess(it.n)+')</option>'+CATS.map(c=>`<option ${c===it.c?'selected':''}>${c}</option>`).join('');$('#e_o').checked=!!it.o;$('#edlg').showModal()}
 function fillStores(){
@@ -372,7 +385,7 @@ const agoT=t=>{const d=Math.max(0,Math.floor((now()-t)/DAY));return d===0?'today
 const lastLog=id=>live(S.logs).filter(l=>l.tid===id).sort((a,b)=>b.t-a.t)[0];
 const TASK_IDEAS=['Downstairs restroom','Upstairs restroom','Kitchen','Bedroom','Vacuum floors','AC filter|90','Smoke detector batteries|180'];
 const ROOMS=['Kitchen','Living room','Bedroom','Bathroom','Garage','Basement','Yard','Hallway'];
-function addTask(n,e){n=(n||'').trim();if(!n)return;S.tasks.push({id:uid(),n,every:parseInt(e)||0,u:now()});save()}
+function addTask(n,e){n=(n||'').trim();if(!n)return;['#tn','#te'].forEach(q=>{const x=$(q);if(x)x.value=''});S.tasks.push({id:uid(),n,every:parseInt(e)||0,u:now()});save()}
 function vHome(){
   let h=`<div class="row sub"><button class="g ${hsub==='tasks'?'on':''}" data-hs="tasks">Cleaning &amp; upkeep</button><button class="g ${hsub==='house'?'on':''}" data-hs="house">House list</button></div>`;
   if(hsub==='tasks'){
@@ -414,7 +427,7 @@ document.addEventListener('click',async e=>{
   else if(t.id==='padd'){const n=$('#pn').value.trim(),p=parseFloat($('#pp').value);
     if(!(n&&p>0)){priceMsg='Enter an item and a price first.';render();return}
     const q=parseFloat($('#pq').value)||0,st=$('#ps').value;lastStore=st;priceMsg=`Saved ${n} at ${st} for ${money(p)}`;
-    S.prices.push({id:uid(),n,s:st,p,q,un:$('#pu').value,o:$('#po').checked,note:$('#pt').value.trim(),u:now(),t:now()});save()}
+    S.prices.push({id:uid(),n,s:st,p,q,un:$('#pu').value,o:$('#po').checked,note:$('#pt').value.trim(),u:now(),t:now()});['#pn','#pp','#pq','#pt'].forEach(x=>$(x).value='');$('#po').checked=false;save()}
   else if(t.closest&&t.closest('[data-ep]')){const eid=t.closest('[data-ep]').dataset.ep,p=S.prices.find(y=>y.id===eid);if(p){editP=p.id;$('#p_n').value=p.n;const ss=S.stores.includes(p.s)?S.stores:[...S.stores,p.s];$('#p_s').innerHTML=ss.map(x=>`<option ${x===p.s?'selected':''}>${esc(x)}</option>`).join('');$('#p_p').value=p.p;$('#p_q').value=p.q||'';$('#p_u').innerHTML=unitOpts(p.un,true);$('#p_o').checked=!!p.o;$('#p_t').value=p.note||'';$('#pdlg').showModal()}}
   else if(t.id==='p_save'){const p=S.prices.find(y=>y.id===editP),v=parseFloat($('#p_p').value);if(p&&v>0){const n=$('#p_n').value.trim();if(n)p.n=n;p.s=$('#p_s').value;p.p=v;p.q=parseFloat($('#p_q').value)||0;p.un=$('#p_u').value;p.o=$('#p_o').checked;p.note=$('#p_t').value.trim();p.u=now();save()}}
   else if(t.id==='p_del'){const p=S.prices.find(y=>y.id===editP);if(p){p.d=true;p.u=now();$('#pdlg').close();save()}}
@@ -430,6 +443,7 @@ document.addEventListener('click',async e=>{
   else if(d.sd!==undefined)deleteStore(d.sd);
   else if(t.id==='sadd2'){const v=$('#ns2').value.trim();if(v&&!S.stores.some(x=>x.toLowerCase()===v.toLowerCase())){S.stores.push(v);save()}fillStores()}
   else if(t.id==='sclose')$('#sdlg').close();
+  else if(d.gm){gm=d.gm;localStorage.setItem('gm',gm);render()}
   else if(t.id==='modeBtn'){tab=tab==='home'?'list':'home';render()}
   else if(d.hs){hsub=d.hs;render()}
   else if(t.id==='tadd'){addTask($('#tn').value,$('#te').value)}
@@ -439,7 +453,7 @@ document.addEventListener('click',async e=>{
   else if(d.ot){openT=openT===d.ot?null:d.ot;render()}
   else if(d.dl){const l=S.logs.find(x=>x.id===d.dl);l.d=true;l.u=now();save()}
   else if(d.rt){if(confirm('Remove this task and its history?')){const x=S.tasks.find(y=>y.id===d.rt);x.d=true;x.u=now();save()}}
-  else if(t.id==='hadd'){const n=$('#hn').value.trim();if(n){S.house.push({id:uid(),n,r:$('#hr').value.trim(),done:false,u:now()});save()}}
+  else if(t.id==='hadd'){const n=$('#hn').value.trim();if(n){S.house.push({id:uid(),n,r:$('#hr').value.trim(),done:false,u:now()});$('#hn').value='';$('#hr').value='';save()}}
   else if(d.eh){const x=S.house.find(y=>y.id===d.eh);if(x){editH=x.id;$('#h_n').value=x.n;$('#h_r').value=x.r||'';$('#h_o').value=x.note||'';$('#hdlg').showModal()}}
   else if(t.id==='h_save'){const x=S.house.find(y=>y.id===editH);if(x){const n=$('#h_n').value.trim();if(n)x.n=n;x.r=$('#h_r').value.trim();x.note=$('#h_o').value.trim();x.u=now();save()}}
   else if(d.hx){const x=S.house.find(y=>y.id===d.hx);x.d=true;x.u=now();save()}
@@ -479,7 +493,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tn')a
 
 const hc=location.hash?decodeURIComponent(location.hash.slice(1)):null,sc=hc||localStorage.getItem('gcode');
 gen();render();
-if(sc)enter(sc);else $('#setup').hidden=false;
+(async()=>{
+  if(!sc){$('#setup').hidden=false;return}
+  try{if(await get('groceries/'+sc+'/created')===null){localStorage.removeItem('gcode');history.replaceState(null,'',location.pathname);$('#setup').hidden=false;$('#jerr').textContent='That list code wasn’t found.';return}}catch(e){}
+  enter(sc);
+})();
 </script>
 </body>
 </html>
