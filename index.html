@@ -253,9 +253,21 @@ function addItem(n,s,q,un,o){n=n.trim();if(!n)return;
     return}
   if(ni&&tab==='list'){ni.value='';showSug();if(no)no.checked=false;setTimeout(()=>{const x=$('#ni');if(x)x.focus()},0)}
   S.items.push({id:uid(),n,s:s||'',q:parseFloat(q)||0,un:un||'',o:!!o,done:false,u:now()});save()}
+function confetti(){
+  if(document.getElementById('cf')||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
+  const W=innerWidth,H=innerHeight,dpr=devicePixelRatio||1,c=document.createElement('canvas');
+  c.id='cf';c.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60';c.width=W*dpr;c.height=H*dpr;document.body.appendChild(c);
+  const g=c.getContext('2d');if(!g){c.remove();return}g.scale(dpr,dpr);
+  const cols=['#ff9a52','#a8e6b0','#b8a0d8','#f4d35e','#f4a4a4','#8ecae6'];
+  const P=Array.from({length:120},()=>({x:Math.random()*W,y:-10-Math.random()*H*.4,vx:(Math.random()-.5)*3,vy:2.5+Math.random()*4,s:5+Math.random()*7,r:Math.random()*6.28,vr:(Math.random()-.5)*.3,c:cols[Math.random()*cols.length|0]}));
+  const t0=performance.now();
+  (function f(t){const e=t-t0,a=Math.max(0,1-Math.max(0,e-1000)/600);g.clearRect(0,0,W,H);
+    P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.r+=p.vr;g.save();g.globalAlpha=a;g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);g.restore()});
+    if(e<1600)requestAnimationFrame(f);else c.remove()})(t0);
+}
 function toggle(id){
   const it=S.items.find(x=>x.id===id);it.done=!it.done;it.u=now();
-  if(it.done){const h={id:uid(),n:it.n,t:now(),s:it.s,u:now()};it.h=h.id;S.hist.push(h)}
+  if(it.done){const h={id:uid(),n:it.n,t:now(),s:it.s,u:now()};it.h=h.id;S.hist.push(h);confetti()}
   else if(it.h){const h=S.hist.find(x=>x.id===it.h);if(h){h.d=true;h.u=now()}}
   save();
 }
@@ -473,7 +485,7 @@ document.addEventListener('change',async e=>{
   if(d.t)toggle(d.t);
   else if(d.s){const it=S.items.find(x=>x.id===d.s);it.s=t.value;it.u=now();save()}
   else if(d.sn!==undefined)renameStore(d.sn,t.value);
-  else if(d.hd){const x=S.house.find(y=>y.id===d.hd);x.done=t.checked;x.u=now();save()}
+  else if(d.hd){const x=S.house.find(y=>y.id===d.hd);x.done=t.checked;x.u=now();if(t.checked)confetti();save()}
   else if(d.ev){const x=S.tasks.find(y=>y.id===d.ev);x.every=parseInt(t.value)||0;x.u=now();save()}
   else if(d.k!==undefined)rows[d.k].on=t.checked;
   else if(d.n!==undefined)rows[d.n].n=t.value;
