@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Food Is Medicine</title>
+<title>Abode</title>
 <style>
 :root{--bg:#0d0b10;--sf:#16121c;--s2:#1c1824;--tx:rgba(255,255,255,.88);--mu:rgba(255,255,255,.5);--ln:rgba(255,255,255,.09);--ac:#a8e6b0;--on:#0d0b10;--tg:#a8e6b0;--ac2:rgba(168,230,176,.12);--wn:#f4a4a4;--wn2:rgba(244,164,164,.14);color-scheme:dark;box-sizing:border-box}
 *{box-sizing:border-box}
@@ -57,7 +57,7 @@ button.g{border-color:rgba(255,255,255,.14)}
 #sug button,.it select{text-transform:none;letter-spacing:0;font-size:14px}.it select{font-size:13px}
 .note{border-radius:20px;box-shadow:0 0 40px rgba(0,0,0,.45);padding:12px 18px 14px}
 .nt{font:400 20px "Cormorant Garamond",Georgia,serif}
-.note.add input#ni{background:none;font-weight:300}
+.note.add input#ni{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 12px;font-weight:300;font-size:16px}
 .card{border-radius:16px}
 nav{background:rgba(22,18,28,.92);backdrop-filter:blur(14px);z-index:5}
 nav button{font-size:11px;letter-spacing:.1em}
@@ -72,12 +72,16 @@ textarea{width:100%;margin:4px 0 10px;background:var(--s2);border:1px solid var(
 .it input[type=checkbox]{-webkit-appearance:none;appearance:none;width:30px;height:30px;margin:0;flex:none;border-radius:50%;border:2px solid #ff9a52;background:radial-gradient(circle at 32% 28%,rgba(255,170,100,.30),rgba(255,154,82,.04) 70%);box-shadow:0 0 12px rgba(255,154,82,.35),inset 0 0 6px rgba(255,154,82,.15);cursor:pointer;transition:transform .12s,background .15s,box-shadow .15s,border-color .15s}
 .it input[type=checkbox]:active{transform:scale(.88)}
 .it input[type=checkbox]:checked{background:var(--ac) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%230d0b10' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/68% no-repeat;border-color:var(--ac);box-shadow:0 0 12px rgba(168,230,176,.4)}
+#cfgBtn{font-size:14px;padding:0 6px;border:0;background:none;opacity:.3;letter-spacing:0;min-width:0}
+.it{gap:10px;padding:2px 0}.it input[type=checkbox]{width:25px;height:25px}.it select{padding:1px 2px;font-size:12px;max-width:92px}
+.note{padding:6px 14px 6px;margin:8px 0}.nt{margin:1px 0;font-size:18px}.cat{margin-top:4px;font-size:10px}
+input[type=search]{-webkit-appearance:none}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
 </head>
 <body>
 <main>
-<header><h1>Food Is Medicine</h1><span><span class="hint" id="st"><i class="dot"></i>Connecting…</span> <button class="g" id="modeBtn">Home</button> <button class="g" id="cfgBtn">Share</button></span></header>
+<header><h1>Abode</h1><span><span class="hint" id="st"><i class="dot"></i>Connecting…</span> <button class="g" id="modeBtn">Home</button> <button class="g" id="cfgBtn" aria-label="Share list" title="Share list">⋯</button></span></header>
 <section id="v-list"></section>
 <section id="v-restock" hidden></section>
 <section id="v-prices" hidden></section>
@@ -92,6 +96,14 @@ textarea{width:100%;margin:4px 0 10px;background:var(--s2);border:1px solid var(
 <div class="row"><button type="button" id="copyl">Copy link</button><button type="button" class="g" id="leave">Leave list</button><button class="g" value="cancel">Close</button></div><div class="hint" id="cpd"></div>
 </form></dialog>
 
+<dialog id="pdlg"><form method="dialog" style="margin:0"><h2 style="margin-top:0">Edit price</h2>
+<label>Item<input id="p_n"></label>
+<div class="row"><select id="p_s" style="flex:1"></select><input id="p_p" type="number" step="0.01" inputmode="decimal" placeholder="Price" style="width:100px;margin:0"></div>
+<div class="row"><input id="p_q" type="number" step="any" inputmode="decimal" placeholder="Package size" style="flex:1;margin:0;width:auto;min-width:0"><select id="p_u"></select></div>
+<div class="row"><label class="sw"><input type="checkbox" id="p_o"><span></span>Organic</label></div>
+<label>Notes<textarea id="p_t" rows="3" placeholder="Sale price, brand, size details…"></textarea></label>
+<div class="row"><button value="ok" id="p_save">Save</button><button class="g" value="cancel">Cancel</button><button type="button" class="g" id="p_del">Delete</button></div></form></dialog>
+
 <dialog id="hdlg"><form method="dialog" style="margin:0"><h2 style="margin-top:0">Edit item</h2>
 <label>Name<input id="h_n"></label><label>Room or area<input id="h_r" list="rooms"></label>
 <label>Notes<textarea id="h_o" rows="4" placeholder="Sizes, links, model numbers…"></textarea></label>
@@ -104,7 +116,7 @@ textarea{width:100%;margin:4px 0 10px;background:var(--s2);border:1px solid var(
 <label>Notes (optional)<input id="l_n" placeholder="e.g. Replaced with a 16x25x1 filter"></label>
 <div class="row"><button value="ok" id="l_save">Save</button><button class="g" value="cancel">Cancel</button></div></form></dialog>
 
-<div id="setup" hidden><div class="sp"><h1>Food Is Medicine</h1><p class="hint">One live list for the two of you. No accounts needed.</p>
+<div id="setup" hidden><div class="sp"><h1>Abode</h1><p class="hint">One live list for the two of you. No accounts needed.</p>
 <div class="note"><div class="nt">Start a new shared list</div><p id="gcode" style="font-size:22px;font-weight:500;margin:6px 0">—</p><div class="row"><button class="g" id="gnew">New code</button><button id="gcreate">Create list</button></div><div class="hint" id="cerr"></div></div>
 <div class="note"><div class="nt">Join your partner’s list</div><div class="row"><input id="jcode" placeholder="e.g. moon-river-1234" autocapitalize="none"><button id="gjoin">Join</button></div><div class="hint" id="jerr"></div></div></div></div>
 
@@ -170,9 +182,9 @@ function save(){render();flush()}
 async function refresh(){
   if(!code||pending)return;
   try{
-    const d=await api('groceries/'+code)||{};if(pending)return;
+    const t0=now(),d=await api('groceries/'+code)||{};if(pending)return;
     R=newR();
-    for(const k of COLL){S[k]=Object.values(d[k]||{});S[k].forEach(r=>R[k][r.id]=JSON.stringify(r))}
+    for(const k of COLL){const keep=new Map(S[k].filter(r=>r.u>t0).map(r=>[r.id,r])),arr=Object.values(d[k]||{}).filter(r=>!keep.has(r.id));arr.forEach(r=>R[k][r.id]=JSON.stringify(r));S[k]=[...arr,...keep.values()]}
     const st=Object.entries(d.stores||{});st.forEach(([k])=>R.stores[k]=1);
     S.stores=st.length?st.map(x=>x[1]):[...DEF];
     render();flush();
@@ -260,15 +272,27 @@ function opts(sel){return`<option value="">Any store</option>`+S.stores.map(s=>`
 function vList(){
   const items=live(S.items),open=items.filter(i=>!i.done),done=items.filter(i=>i.done);
     const groups={};open.forEach(i=>(groups[i.s||'Any store']=groups[i.s||'Any store']||[]).push(i));
-  const row=i=>{const c=cheapest(i.n,i.o);return`<div class="it ${i.done?'done':''}"><button class="x" data-r="${i.id}" aria-label="Remove">✕</button><div class="n" data-e="${i.id}" style="cursor:pointer">${emo(i.n)?`<span class="em">${emo(i.n)}</span> `:''}${esc(i.n)}${i.o?' <span class="tag">Organic</span>':''}${i.q?` <span class="tag">${i.q}${i.un?' '+UL[i.un]:''}</span>`:''}${c&&!i.done?`<div class="hint">Best: ${c.t} at ${esc(c.s)}</div>`:''}</div>
+  const row=i=>{const c=cheapest(i.n,i.o);return`<div class="it ${i.done?'done':''}" data-nm="${esc(key(i.n))}"><button class="x" data-r="${i.id}" aria-label="Remove">✕</button><div class="n" data-e="${i.id}" style="cursor:pointer">${emo(i.n)?`<span class="em">${emo(i.n)}</span> `:''}${esc(i.n)}${i.o?' <span class="tag">Organic</span>':''}${i.q?` <span class="tag">${i.q}${i.un?' '+UL[i.un]:''}</span>`:''}${c&&!i.done?` <span class="hint" style="font-size:12px">· ${c.t} at ${esc(c.s)}</span>`:''}</div>
   <select data-s="${i.id}" style="max-width:120px">${opts(i.s)}</select><input type="checkbox" ${i.done?'checked':''} data-t="${i.id}"></div>`};
-  $('#v-list').innerHTML=`<div class="note add"><div class="row" style="margin:0"><span style="font-size:22px;color:var(--mu)">+</span><input id="ni" placeholder="List item" autocomplete="off"><button id="add">Add</button></div>
+  $('#v-list').innerHTML=`<div class="note add"><div class="row" style="margin:0"><span style="font-size:22px;color:var(--mu)">+</span><input id="ni" placeholder="Grocery" autocomplete="off"><button id="add">Add</button></div>
   <div class="row" id="sug" style="flex-wrap:wrap;margin:0 0 4px"></div>
   <div class="row" style="margin:4px 0 0"><select id="ns" style="flex:1">${opts('')}</select><label class="sw"><input type="checkbox" id="no"><span></span>Organic</label></div></div>
-  ${Object.keys(groups).sort().map(k=>{let last='';return`<div class="note"><div class="nt">${esc(k)}</div>`+groups[k].sort((a,b)=>CATS.indexOf(catOf(a))-CATS.indexOf(catOf(b))||a.n.localeCompare(b.n)).map(i=>{const c=catOf(i),h=c!==last?`<div class="cat">${c}</div>`:'';last=c;return h+row(i)}).join('')+'</div>'}).join('')||'<p class="hint" style="text-align:center;margin:40px 0">Items you add appear here</p>'}
-  ${done.length?`<div class="note"><div class="nt" data-td="1" style="cursor:pointer">${showDone?'▾':'▸'} Checked items (${done.length})</div>${showDone?done.map(row).join('')+'<div class="row"><button class="g" id="clr">Delete checked items</button></div>':''}</div>`:''}
+  <input id="sq" type="search" placeholder="Search your list" value="${esc(lq)}" autocomplete="off" style="width:100%;margin:2px 0">
+  <p id="nomatch" class="hint" style="display:none;text-align:center">Not on your list yet.</p>
+  ${Object.keys(groups).sort().map(k=>{let last='';return`<div class="note" data-g="1"><div class="nt">${esc(k)}</div>`+groups[k].sort((a,b)=>CATS.indexOf(catOf(a))-CATS.indexOf(catOf(b))||a.n.localeCompare(b.n)).map(i=>{const c=catOf(i),h=c!==last?`<div class="cat">${c}</div>`:'';last=c;return h+row(i)}).join('')+'</div>'}).join('')||'<p class="hint" style="text-align:center;margin:40px 0">Items you add appear here</p>'}
+  ${done.length?`<div class="note" data-g="1"><div class="nt" data-td="1" style="cursor:pointer">${showDone?'▾':'▸'} Checked items (${done.length})</div><div id="donebox" style="display:${showDone?'block':'none'}">${done.map(row).join('')}<div class="row"><button class="g" id="clr">Delete checked items</button></div></div></div>`:''}
   <p class="hint">Tap an item’s name to edit its quantity, category or store.</p>
   <div class="row"><button class="g" id="mstores">Manage stores</button></div>`;
+  applySearch();
+}
+function applySearch(){
+  const q=key(lq),root=$('#v-list');if(!root)return;
+  root.querySelectorAll('.it').forEach(r=>r.style.display=!q||(r.dataset.nm||'').includes(q)?'':'none');
+  const db=$('#donebox');if(db)db.style.display=(q||showDone)?'block':'none';
+  let any=0;
+  root.querySelectorAll('.note[data-g]').forEach(n=>{const v=[...n.querySelectorAll('.it')].some(r=>r.style.display!=='none');if(v)any++;n.style.display=!q||v?'':'none'});
+  root.querySelectorAll('.cat').forEach(c=>{let v=false,e=c.nextElementSibling;while(e&&!e.classList.contains('cat')){if(e.classList.contains('it')&&e.style.display!=='none')v=true;e=e.nextElementSibling}c.style.display=v?'':'none'});
+  const nm=$('#nomatch');if(nm)nm.style.display=q&&!any?'block':'none';
 }
 function vRestock(){
   const r=restock(),cnt={};live(S.hist).forEach(h=>{const k=key(h.n);(cnt[k]=cnt[k]||{n:h.n,c:0}).c++});
@@ -284,9 +308,10 @@ function vPrices(){
   <div class="row"><select id="ps">${S.stores.map(s=>`<option ${s===lastStore?'selected':''}>${esc(s)}</option>`).join('')}</select><input id="pp" type="number" step="0.01" inputmode="decimal" placeholder="Price" style="flex:1"></div>
   <div class="row"><label class="sw"><input type="checkbox" id="po"><span></span>Organic</label></div>
   <div class="row"><input id="pq" type="number" step="any" inputmode="decimal" placeholder="Package size (optional)" style="flex:1"><select id="pu">${unitOpts('oz')}</select><button id="padd">Save</button></div>
+  <div class="row"><input id="pt" placeholder="Notes (optional)" autocomplete="off"></div>
   <p class="hint">Add the package size to compare by price per ounce, fluid ounce or each.</p>
-  ${priceMsg?`<p class="hint" style="color:var(--ac)">${esc(priceMsg)}</p>`:''}<h2>Saved prices</h2><div class="sc">${cmp.map(x=>{const k=Object.keys(x.m).sort((a,b)=>x.c.v[a]-x.c.v[b]),lo=x.c.v[k[0]];
-    return`<div class="card"><b>${esc(x.n)}</b>${x.o?' <span class="tag">Organic</span>':''}<table>${k.map((s,i)=>{const pc=(x.c.v[s]/lo-1)*100,r=x.m[s];return`<tr><td class="${i?'':'best'}">${esc(s)}</td><td class="${i?'':'best'}">${fmtP(x.c.v[s],x.c.lab)}<div class="hint">${r.q?r.q+' '+UL[r.un]+' · ':''}${money(r.p)}</div></td><td>${i?`<span class="tag ${pc>=15?'bad':''}">+${pc.toFixed(0)}%</span>`:(k.length>1?'<span class="tag">Cheapest</span>':'')}</td><td style="width:32px"><button class="x" data-dp="${r.id}" aria-label="Delete price">✕</button></td></tr>`}).join('')}</table>${k.length<2?'<div class="hint">Log this item at another store to compare.</div>':''}</div>`}).join('')||'<p class="hint">Saved prices will appear here.</p>'}</div>`;
+  ${priceMsg?`<p class="hint" style="color:var(--ac)">${esc(priceMsg)}</p>`:''}<h2>Recently logged</h2>${live(S.prices).sort((a,b)=>b.t-a.t).slice(0,5).map(p=>`<div class="hrow"><span style="flex:1;cursor:pointer" data-ep="${p.id}">${esc(p.n)}${p.o?' <span class="tag">Organic</span>':''} · ${esc(p.s)} · <b>${money(p.p)}</b>${p.q?' · '+p.q+' '+UL[p.un]:''}${p.note?`<div class="hint">${esc(p.note)}</div>`:''}</span><button class="x" data-dp="${p.id}" aria-label="Delete price">✕</button></div>`).join('')||'<p class="hint">Nothing yet.</p>'}<h2>Compare by item</h2><p class="hint" style="margin-top:-2px">Tap a price to edit it or add notes.</p><div class="sc">${cmp.map(x=>{const k=Object.keys(x.m).sort((a,b)=>x.c.v[a]-x.c.v[b]),lo=x.c.v[k[0]];
+    return`<div class="card"><b>${esc(x.n)}</b>${x.o?' <span class="tag">Organic</span>':''}<table>${k.map((s,i)=>{const pc=(x.c.v[s]/lo-1)*100,r=x.m[s];return`<tr><td class="${i?'':'best'}" data-ep="${r.id}" style="cursor:pointer">${esc(s)}</td><td class="${i?'':'best'}" data-ep="${r.id}" style="cursor:pointer">${fmtP(x.c.v[s],x.c.lab)}<div class="hint">${r.q?r.q+' '+UL[r.un]+' · ':''}${money(r.p)}</div>${r.note?`<div class="hint">${esc(r.note)}</div>`:''}</td><td>${i?`<span class="tag ${pc>=15?'bad':''}">+${pc.toFixed(0)}%</span>`:(k.length>1?'<span class="tag">Cheapest</span>':'')}</td><td style="width:32px"><button class="x" data-dp="${r.id}" aria-label="Delete price">✕</button></td></tr>`}).join('')}</table>${k.length<2?'<div class="hint">Log this item at another store to compare.</div>':''}</div>`}).join('')||'<p class="hint">Saved prices will appear here.</p>'}</div>`;
 }
 function vReceipt(){
   $('#v-receipt').innerHTML=`<h2>Scan a receipt</h2><div class="row"><select id="rs">${S.stores.map(s=>`<option>${esc(s)}</option>`).join('')}</select><input id="rf" type="file" accept="image/*" style="flex:1"></div>
@@ -314,10 +339,10 @@ function render(){
   const a=document.activeElement,id=a&&a.id,v=a&&a.value;
   ({list:vList,restock:vRestock,prices:vPrices,receipt:vReceipt,home:vHome})[tab]();
   if($('#sdlg').open&&!$('#sdlg').contains(document.activeElement))fillStores();
-  if(id&&$('#'+id)&&['ni','pn','pp','pq','nst','tn','te','hn','hr'].includes(id)){const e=$('#'+id);e.value=v;e.focus()}
+  if(id&&$('#'+id)&&['ni','pn','pp','pq','pt','tn','te','hn','hr'].includes(id)){const e=$('#'+id);e.value=v;e.focus()}
 }
 
-let editId=null,showDone=false;
+let editId=null,showDone=false,lq='',editP=null;
 function openEdit(id){const it=S.items.find(x=>x.id===id);if(!it)return;editId=id;
   $('#e_n').value=it.n;$('#e_q').value=it.q||'';$('#e_u').innerHTML=unitOpts(it.un,true);$('#e_s').innerHTML=opts(it.s);$('#e_c').innerHTML='<option value="">Auto ('+guess(it.n)+')</option>'+CATS.map(c=>`<option ${c===it.c?'selected':''}>${c}</option>`).join('');$('#e_o').checked=!!it.o;$('#edlg').showModal()}
 function fillStores(){
@@ -389,7 +414,10 @@ document.addEventListener('click',async e=>{
   else if(t.id==='padd'){const n=$('#pn').value.trim(),p=parseFloat($('#pp').value);
     if(!(n&&p>0)){priceMsg='Enter an item and a price first.';render();return}
     const q=parseFloat($('#pq').value)||0,st=$('#ps').value;lastStore=st;priceMsg=`Saved ${n} at ${st} for ${money(p)}`;
-    S.prices.push({id:uid(),n,s:st,p,q,un:$('#pu').value,o:$('#po').checked,u:now(),t:now()});save()}
+    S.prices.push({id:uid(),n,s:st,p,q,un:$('#pu').value,o:$('#po').checked,note:$('#pt').value.trim(),u:now(),t:now()});save()}
+  else if(t.closest&&t.closest('[data-ep]')){const eid=t.closest('[data-ep]').dataset.ep,p=S.prices.find(y=>y.id===eid);if(p){editP=p.id;$('#p_n').value=p.n;const ss=S.stores.includes(p.s)?S.stores:[...S.stores,p.s];$('#p_s').innerHTML=ss.map(x=>`<option ${x===p.s?'selected':''}>${esc(x)}</option>`).join('');$('#p_p').value=p.p;$('#p_q').value=p.q||'';$('#p_u').innerHTML=unitOpts(p.un,true);$('#p_o').checked=!!p.o;$('#p_t').value=p.note||'';$('#pdlg').showModal()}}
+  else if(t.id==='p_save'){const p=S.prices.find(y=>y.id===editP),v=parseFloat($('#p_p').value);if(p&&v>0){const n=$('#p_n').value.trim();if(n)p.n=n;p.s=$('#p_s').value;p.p=v;p.q=parseFloat($('#p_q').value)||0;p.un=$('#p_u').value;p.o=$('#p_o').checked;p.note=$('#p_t').value.trim();p.u=now();save()}}
+  else if(t.id==='p_del'){const p=S.prices.find(y=>y.id===editP);if(p){p.d=true;p.u=now();$('#pdlg').close();save()}}
   else if(d.dp){const x=S.prices.find(y=>y.id===d.dp);if(x){x.d=true;x.u=now();priceMsg='';save()}}
   else if(t.id==='rsave'){
     const s=$('#rs').value,log=$('#rlog').checked;
@@ -446,7 +474,7 @@ document.addEventListener('change',async e=>{
     }catch(err){st.textContent='Could not read the image. Check your connection and try again.'}
   }
 });
-document.addEventListener('input',e=>{if(e.target.id==='ni')showSug()});
+document.addEventListener('input',e=>{if(e.target.id==='ni')showSug();if(e.target.id==='sq'){lq=e.target.value;applySearch()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tn')addTask(e.target.value,$('#te').value);if(e.key==='Enter'&&e.target.id==='hn')$('#hadd').click();if(e.key==='Enter'&&e.target.id==='ni')addItem(e.target.value,$('#ns').value,0,'',$('#no').checked)});
 
 const hc=location.hash?decodeURIComponent(location.hash.slice(1)):null,sc=hc||localStorage.getItem('gcode');
